@@ -1,4 +1,4 @@
 include:
 - project: 'secata-public/pom/shared-ci'
   file: 'jar.yml'
-  ref: 'v.2.3.5'
+  ref: 'v.2.41.0'
