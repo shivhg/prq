@@ -2,10 +2,10 @@
          xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>com.partisiablockchain.core</groupId>
-  <artifactId>examples</artifactId>
+  <groupId>com.partisiablockchain.language</groupId>
+  <artifactId>example-client</artifactId>
   <packaging>jar</packaging>
-  <version>4.9.0</version>
+  <version>4.119.0</version>
 
   <licenses>
     <license>
@@ -18,21 +18,21 @@
   <repositories>
     <repository>
       <id>gitlab-partisiablockchain</id>
-      <url>https://gitlab.com/api/v4/groups/12499775/-/packages/maven</url>
+      <url>https://gitlab.com/api/v4/groups/12499775/-/packages/maven/</url>
     </repository>
   </repositories>
 
   <pluginRepositories>
     <pluginRepository>
       <id>gitlab-partisiablockchain</id>
-      <url>https://gitlab.com/api/v4/groups/12499775/-/packages/maven</url>
+      <url>https://gitlab.com/api/v4/groups/12499775/-/packages/maven/</url>
     </pluginRepository>
   </pluginRepositories>
 
   <parent>
     <groupId>com.partisiablockchain</groupId>
     <artifactId>pom</artifactId>
-    <version>4.8.0</version>
+    <version>4.53.0</version>
   </parent>
 
   <dependencies>
@@ -44,22 +44,60 @@
     <dependency>
       <groupId>com.partisiablockchain.core</groupId>
       <artifactId>client</artifactId>
-      <version>4.7.0</version>
+      <version>4.67.0</version>
     </dependency>
     <dependency>
       <groupId>com.partisiablockchain.language</groupId>
       <artifactId>abi-client</artifactId>
-      <version>4.7.0</version>
+      <version>4.99.0</version>
       <scope>test</scope>
     </dependency>
-  </dependencies>
+    <dependency>
+      <groupId>com.partisiablockchain.language</groupId>
+      <artifactId>abi-codegen</artifactId>
+      <version>4.99.0</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.web3j</groupId>
+      <artifactId>core</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>org.bouncycastle</groupId>
+          <artifactId>bcprov-jdk15on</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>com.github.jnr</groupId>
+          <artifactId>jnr-ffi</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>com.github.jnr</groupId>
+          <artifactId>jnr-constants</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.jetbrains.kotlin</groupId>
+          <artifactId>kotlin-stdlib</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.jetbrains.kotlin</groupId>
+          <artifactId>kotlin-stdlib-common</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <!-- Included explicitly since web3j has transitive dependency on two different versions -->
+    <dependency>
+      <groupId>org.jetbrains.kotlin</groupId>
+      <!--suppress KotlinMavenPluginPhase -->
+      <artifactId>kotlin-stdlib</artifactId>
+      <version>1.8.20</version>
+    </dependency>  </dependencies>
 
   <build>
     <plugins>
       <plugin>
         <groupId>com.partisiablockchain.language</groupId>
         <artifactId>abi-generation-maven-plugin</artifactId>
-        <version>4.7.0</version>
+        <version>4.99.0</version>
         <executions>
           <execution>
             <phase>generate-sources</phase>
