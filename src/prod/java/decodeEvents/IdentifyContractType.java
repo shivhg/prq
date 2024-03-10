@@ -125,7 +125,7 @@ public class IdentifyContractType {
       contractType = ContractType.TokenV2;
     } else if (isValidNFTContract(fileAbi.contract().functions(), "V1")) {
       contractType = ContractType.NftV1;
-    } else if (isValidNFTContract(fileAbi.contract().functions(), "V1")) {
+    } else if (isValidNFTContract(fileAbi.contract().functions(), "V2")) {
       contractType = ContractType.NftV2;
     }
 
