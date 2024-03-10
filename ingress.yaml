@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: partisia-contract-decoder-ingress-alb
+  annotations:
+    kubernetes.io/ingressClassName: gce
+  namespace: prod
+spec:
+  rules:
+    - host: partisia-contract-decoder.prd.unmarshal.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: partisia-contract-decoder-service
+                port:
+                  number: 7000

@@ -43,6 +43,9 @@ public class BlockchainApiServer {
     app.get("/decode2", ctx -> {
       ctx.result("fadsfas");
     });
+    app.get("/", ctx -> {
+      ctx.status(200).result("OK");
+    });
   }
 
   @SuppressWarnings("rawtypes")
