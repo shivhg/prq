@@ -47,7 +47,7 @@ public class NftContractDecoder {
         decodedTransactions.setContractType("MPC721V1");
         yield decodedTransactions;
       }
-      default -> null;
+      default -> new DecodedTransactions("Unknown");
     };
   }
 }

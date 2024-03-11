@@ -56,7 +56,7 @@ public class TokenContractDecoder {
         decodedTransactions.setContractType("MPC20V1");
         yield decodedTransactions;
       }
-      default -> null;
+      default -> new DecodedTransactions("Unknown");
     };
   }
 }
