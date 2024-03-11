@@ -16,6 +16,9 @@ public class BlockchainUtils {
   public static DecodedContract decodeEventPayload(String payloadStr) {
     var payload = Base64.getDecoder().decode(payloadStr);
     var event = TransactionAndEventDeserializationGenerated.ExecutableEvent.deserialize(payload);
+    if (!(event.eventTransaction().innerEvent().getClass().getSimpleName().equals("Transaction"))) {
+      return new DecodedContract(null, "");
+    }
     var transaction = (TransactionAndEventDeserializationGenerated.InnerEvent.Transaction) event.eventTransaction().innerEvent();
     var interact = (TransactionAndEventDeserializationGenerated.Transaction.InteractContract) transaction.innerTransaction().transaction();
     TransactionAndEventDeserializationGenerated.InteractWithContractTransaction interactWithContractTransaction = interact.interactWithContractTransaction();
@@ -37,7 +40,7 @@ public class BlockchainUtils {
   }
 
   public static String getAbi(String contractAddress) {
-    String url = "https://node1.testnet.partisiablockchain.com/chain/contracts/"+contractAddress;
+    String url = "http://34.145.182.185:8080/chain/contracts/"+contractAddress;
 
     String responseBody = null;
     String abi = null;

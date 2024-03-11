@@ -11,7 +11,7 @@ import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 
 public class DynamoDb {
-  private static final String TABLE_NAME = "partisia_contract_type";
+  private static final String TABLE_NAME = "partisia_contract_type_prod";
 
   software.amazon.awssdk.services.dynamodb.DynamoDbClient dynamoDbClient;
 

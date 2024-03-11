@@ -54,6 +54,13 @@ public class BlockchainApiServer {
     var response = request.stream().map(req -> {
       if (req.isEvent()) {
         BlockchainUtils.DecodedContract decodedContract = BlockchainUtils.decodeEventPayload(req.transactionPayload());
+        if (decodedContract.contractAddress() == null) {
+          DecodedTransactions decode = new DecodedTransactions("Unknown");
+          decode.setEventId(req.eventId());
+          decode.setShardId(req.shardId());
+          return decode;
+        }
+
 
         ContractType contractType = new IdentifyContractType().getContractType(decodedContract.contractAddress().writeAsString(), dynamoDbClient);
         if (contractType == null) {

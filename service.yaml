@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: partisia-contract-decoder-service
+  name: partisia-contract-decoder-prod-service
   annotations:
     cloud.google.com/neg: '{"ingress":true}'
   namespace: prod
 spec:
   type: ClusterIP
   selector:
-    app: partisia-contract-decoder
+    app: partisia-contract-decoder-prod
   ports:
     - port: 7000
       targetPort: 7000
