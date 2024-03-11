@@ -105,18 +105,25 @@ public class IdentifyContractType {
     return true;
   }
 
-  public ContractType getContractType(String contractAddress, DynamoDb dynamoDb) {
+  public ContractType getContractType(BlockchainUtils.DecodedContract decodedContract, DynamoDb dynamoDb) {
+    String contractAddress = decodedContract.contractAddress().writeAsString();
     String contractTypeStr = dynamoDb.getContractType(contractAddress);
     if (contractTypeStr != null && !contractTypeStr.isEmpty()) {
       return ContractType.valueOf(contractTypeStr);
     }
 
-    String abi = BlockchainUtils.getAbi(contractAddress);
-    if (abi == null || abi.isEmpty()) {
-      System.out.println("Abi not found for contract: " + contractAddress);
-      return null;
+    FileAbi fileAbi;
+    if (decodedContract.isNewContract()) {
+      fileAbi = new AbiParser(Base64.getDecoder().decode(decodedContract.payload())).parseAbi();
+    } else {
+      String abi = BlockchainUtils.getAbi(contractAddress).abi();
+      if (abi == null || abi.isEmpty()) {
+        System.out.println("Abi not found for contract: " + contractAddress);
+        return null;
+      }
+
+      fileAbi = new AbiParser(Base64.getDecoder().decode(abi)).parseAbi();
     }
-    FileAbi fileAbi = new AbiParser(Base64.getDecoder().decode(abi)).parseAbi();
 
     ContractType contractType = ContractType.NonTargeted;
     if (isValidMPC20Token(fileAbi.contract(), "V1")) {

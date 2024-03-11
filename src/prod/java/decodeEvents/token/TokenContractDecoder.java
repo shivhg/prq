@@ -1,10 +1,12 @@
 package decodeEvents.token;
 
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import com.partisiablockchain.language.TokenContract;
+import com.partisiablockchain.language.abiclient.state.StateBytes;
 import decodeEvents.BlockchainUtils;
 import decodeEvents.DecodedTransactions;
 import decodeEvents.TokenSingleTransferResponse;
@@ -58,5 +60,11 @@ public class TokenContractDecoder {
       }
       default -> new DecodedTransactions("Unknown");
     };
+  }
+
+  public TokenContract.TokenState getTokenDetailsDetails(String contractAddress) {
+    var contractDetails = BlockchainUtils.getAbi(contractAddress);
+    var state = TokenContract.TokenState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
+    return state;
   }
 }

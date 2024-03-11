@@ -74,7 +74,6 @@ public final class TokenContract {
       var structValue = new StateReader(state.state(), fileAbi.contract(), state.avlTrees()).readState();
       return TokenState.fromScValue(structValue);
     }
-
   }
 
   @AbiGenerated

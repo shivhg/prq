@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.partisiablockchain.language.TokenContract;
 import db.DynamoDb;
 import decodeEvents.BlockchainUtils;
 import decodeEvents.ContractType;
@@ -29,7 +30,18 @@ public class BlockchainApiServer {
   private static final String REGION = "us-east-1";
 
   public static void main(String[] args) {
-    Javalin app = Javalin.create().start(7000);
+    Javalin app = Javalin.create(config -> {
+      config.http.maxRequestSize = 10 * 1024 * 1024; // Set to 10MB
+    }).start(7000);
+
+    app.before(ctx -> {
+      String body = ctx.body();
+      // Log the entire payload
+      if (body.length() > 10000000) {
+        System.out.println("Payload: " + body);
+      }
+    });
+
 
 
     AwsBasicCredentials awsBasicCredentials = AwsBasicCredentials.create(ACCESS_KEY, SECRET_KEY);
@@ -48,7 +60,7 @@ public class BlockchainApiServer {
     });
   }
 
-  @SuppressWarnings("rawtypes")
+  @SuppressWarnings({"rawtypes", "unchecked"})
   private static void handleDecodeRequest(Context ctx, DynamoDb dynamoDbClient) throws JsonProcessingException {
     List<TransactionPayload> request = getDecodeTransactionsRequest(ctx);
     var response = request.stream().map(req -> {
@@ -62,7 +74,7 @@ public class BlockchainApiServer {
         }
 
 
-        ContractType contractType = new IdentifyContractType().getContractType(decodedContract.contractAddress().writeAsString(), dynamoDbClient);
+        ContractType contractType = new IdentifyContractType().getContractType(decodedContract, dynamoDbClient);
         if (contractType == null) {
           DecodedTransactions decode = new DecodedTransactions("Unknown");
           decode.setEventId(req.eventId());
@@ -71,9 +83,18 @@ public class BlockchainApiServer {
         }
         switch (contractType) {
           case TokenV1 -> {
-            DecodedTransactions decode = new TokenContractDecoder().decode(req.transactionPayload());
+            TokenContractDecoder tokenContractDecoder = new TokenContractDecoder();
+            DecodedTransactions decode = tokenContractDecoder.decode(req.transactionPayload());
             decode.setEventId(req.eventId());
             decode.setShardId(req.shardId());
+            if (decodedContract.isNewContract()) {
+              decode.setEventType("Mint");
+              decode.setContractType("MPC20V1");
+
+              TokenContract.TokenState tokenDetailsDetails = tokenContractDecoder.getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
+              decode.setDecodedArguments(tokenDetailsDetails);
+
+            }
             return decode;
           }
           case NftV1 -> {
@@ -83,9 +104,17 @@ public class BlockchainApiServer {
             return decode;
           }
           case TokenV2 -> {
-            DecodedTransactions decode = new TokenV2ContractDecoder().decode(req.transactionPayload());
+            TokenV2ContractDecoder tokenV2ContractDecoder = new TokenV2ContractDecoder();
+            DecodedTransactions decode = tokenV2ContractDecoder.decode(req.transactionPayload());
             decode.setEventId(req.eventId());
             decode.setShardId(req.shardId());
+
+            if (decodedContract.isNewContract()) {
+              decode.setEventType("Mint");
+              decode.setContractType("MPC20V2");
+
+              decode.setDecodedArguments(new TokenContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString()));
+            }
             return decode;
           }
           case NftV2 -> {
