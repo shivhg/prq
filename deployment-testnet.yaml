@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: partisia-contract-decoder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: partisia-contract-decoder
+  template:
+    metadata:
+      labels:
+        app: partisia-contract-decoder
+    spec:
+      containers:
+        - name: partisia-contract-decoder
+          image: us-east4-docker.pkg.dev/orbital-concord-298917/eucrypt/partisia-contract-decoder:latest
+          ports:
+            - containerPort: 7000
