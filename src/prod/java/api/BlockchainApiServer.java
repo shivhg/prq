@@ -15,6 +15,7 @@ import decodeEvents.IdentifyContractType;
 import decodeEvents.nft.NftContractDecoder;
 import decodeEvents.nftv2.NftV2ContractDecoder;
 import decodeEvents.token.TokenContractDecoder;
+import decodeEvents.token.TokenMintResponse;
 import decodeEvents.tokenv2.TokenV2ContractDecoder;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
@@ -91,7 +92,7 @@ public class BlockchainApiServer {
               decode.setEventType("Mint");
               decode.setContractType("MPC20V1");
 
-              TokenContract.TokenState tokenDetailsDetails = tokenContractDecoder.getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
+              TokenMintResponse tokenDetailsDetails = tokenContractDecoder.getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
               decode.setDecodedArguments(tokenDetailsDetails);
 
             }
