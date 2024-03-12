@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import com.partisiablockchain.language.abimodel.model.ArgumentAbi;
 import com.partisiablockchain.language.abimodel.model.ContractAbi;
+import com.partisiablockchain.language.abimodel.model.FieldAbi;
 import com.partisiablockchain.language.abimodel.model.FileAbi;
 import com.partisiablockchain.language.abimodel.model.FnAbi;
 import com.partisiablockchain.language.abimodel.parser.AbiParser;
@@ -76,7 +77,11 @@ public class IdentifyContractType {
 
     boolean mpc20 = hasTransfer && hasTransferFrom && hasApprove;
     if (mpc20) {
-      String balances = contractAbi.getStateStruct().getFieldByName("balances").type().getClass().toString();
+      FieldAbi bal = contractAbi.getStateStruct().getFieldByName("balances");
+      if (bal == null ) {
+        return false;
+      }
+      String balances = bal.type().getClass().toString();
 
       if (Objects.equals(version, "V2")) {
         return balances.equals("class com.partisiablockchain.language.abimodel.model.AvlTreeMapTypeSpec");
