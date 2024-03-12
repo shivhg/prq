@@ -74,9 +74,18 @@ public final class TokenContract {
       return owner.writeAsString();
     }
 
-    public static TokenState deserialize(StateBytes state) {
-      var structValue = new StateReader(state.state(), fileAbi.contract(), state.avlTrees()).readState();
-      return TokenState.fromScValue(structValue);
+    public static TokenState
+    deserialize(StateBytes state) {
+
+      TokenState tokenState = null;
+      try {
+        var structValue = new StateReader(state.state(), fileAbi.contract(), state.avlTrees()).readState();
+        tokenState = TokenState.fromScValue(structValue);
+      } catch (Exception exception) {
+        System.out.println(exception);
+      }
+
+      return tokenState;
     }
   }
 

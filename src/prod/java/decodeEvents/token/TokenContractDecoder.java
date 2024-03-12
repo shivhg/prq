@@ -65,6 +65,9 @@ public class TokenContractDecoder {
   public TokenMintResponse getTokenDetailsDetails(String contractAddress) {
     var contractDetails = BlockchainUtils.getAbi(contractAddress);
     TokenContract.TokenState tokenState = TokenContract.TokenState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
+    if (tokenState == null) {
+      return null;
+    }
     return new TokenMintResponse(tokenState, contractAddress);
   }
 }

@@ -89,12 +89,15 @@ public class BlockchainApiServer {
             decode.setEventId(req.eventId());
             decode.setShardId(req.shardId());
             if (decodedContract.isNewContract()) {
+              TokenMintResponse tokenDetailsDetails = tokenContractDecoder.getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
+              if (tokenDetailsDetails == null) {
+                decode.setEventType("Unknown");
+                return decode;
+              }
               decode.setEventType("Mint");
               decode.setContractType("MPC20V1");
 
-              TokenMintResponse tokenDetailsDetails = tokenContractDecoder.getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
               decode.setDecodedArguments(tokenDetailsDetails);
-
             }
             return decode;
           }
@@ -111,10 +114,16 @@ public class BlockchainApiServer {
             decode.setShardId(req.shardId());
 
             if (decodedContract.isNewContract()) {
+              TokenMintResponse tokenDetailsDetails = new TokenContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
+              if (tokenDetailsDetails == null) {
+                decode.setEventType("Unknown");
+                return decode;
+              }
+
               decode.setEventType("Mint");
               decode.setContractType("MPC20V2");
 
-              decode.setDecodedArguments(new TokenContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString()));
+              decode.setDecodedArguments(tokenDetailsDetails);
             }
             return decode;
           }
