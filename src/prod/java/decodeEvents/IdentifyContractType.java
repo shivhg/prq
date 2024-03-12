@@ -124,7 +124,7 @@ public class IdentifyContractType {
       String abi = BlockchainUtils.getAbi(contractAddress).abi();
       if (abi == null || abi.isEmpty()) {
         System.out.println("Abi not found for contract: " + contractAddress);
-        return null;
+        throw new RuntimeException("Failed to get abi " + contractAddress);
       }
 
       fileAbi = new AbiParser(Base64.getDecoder().decode(abi)).parseAbi();

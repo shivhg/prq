@@ -3,6 +3,7 @@ package decodeEvents.token;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import com.partisiablockchain.language.TokenContract;
@@ -64,6 +65,10 @@ public class TokenContractDecoder {
 
   public TokenMintResponse getTokenDetailsDetails(String contractAddress) {
     var contractDetails = BlockchainUtils.getAbi(contractAddress);
+    if (contractDetails.abi() == null || Objects.equals(contractDetails.abi(), "")) {
+      throw new RuntimeException("Failed to get abi " + contractAddress);
+    }
+
     TokenContract.TokenState tokenState = TokenContract.TokenState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
     if (tokenState == null) {
       return null;

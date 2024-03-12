@@ -83,10 +83,7 @@ public class BlockchainUtils {
       // Assuming the ABI information is in the response body
       // You might need to parse this response string to JSON and extract the ABI part
       responseBody = response.body();
-      System.out.println("Response Body: " + responseBody);
-      System.out.println("Contract: " + contractAddress);
-      System.out.println("Status Code: " + response.statusCode());
-
+      
       ObjectMapper mapper = new ObjectMapper();
       JsonNode rootNode = mapper.readTree(responseBody);
 

@@ -63,7 +63,15 @@ public class BlockchainApiServer {
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   private static void handleDecodeRequest(Context ctx, DynamoDb dynamoDbClient) throws JsonProcessingException {
-    List<TransactionPayload> request = getDecodeTransactionsRequest(ctx);
+    List<TransactionPayload> request = null;
+    try {
+      request = getDecodeTransactionsRequest(ctx);
+    } catch (Exception ex) {
+      System.out.println("Request invalid");
+      System.out.println(ctx.body());
+      ctx.status(400).result("Request cannot be decoded");
+    }
+
     var response = request.stream().map(req -> {
       if (req.isEvent()) {
         BlockchainUtils.DecodedContract decodedContract = BlockchainUtils.decodeEventPayload(req.transactionPayload());
