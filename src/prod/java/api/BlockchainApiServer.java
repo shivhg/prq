@@ -74,7 +74,13 @@ public class BlockchainApiServer {
 
     var response = request.stream().map(req -> {
       if (req.isEvent()) {
-        BlockchainUtils.DecodedContract decodedContract = BlockchainUtils.decodeEventPayload(req.transactionPayload());
+        BlockchainUtils.DecodedContract decodedContract = null;
+        try {
+          decodedContract = BlockchainUtils.decodeEventPayload(req.transactionPayload());
+        } catch (Exception ex) {
+          System.out.println(ex);
+          System.out.println(req.transactionPayload());
+        }
         if (decodedContract.contractAddress() == null) {
           DecodedTransactions decode = new DecodedTransactions("Unknown");
           decode.setEventId(req.eventId());
