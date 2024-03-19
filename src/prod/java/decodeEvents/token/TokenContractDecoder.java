@@ -75,5 +75,18 @@ public class TokenContractDecoder {
     }
     return new TokenMintResponse(tokenState, contractAddress);
   }
+
+  public TokenStateResponse getTokenState(String contractAddress) {
+    var contractDetails = BlockchainUtils.getAbi(contractAddress);
+    if (contractDetails.abi() == null || Objects.equals(contractDetails.abi(), "")) {
+      throw new RuntimeException("Failed to get abi " + contractAddress);
+    }
+
+    TokenContract.TokenState tokenState = TokenContract.TokenState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
+    if (tokenState == null) {
+      return null;
+    }
+    return new TokenStateResponse(tokenState.balances(), contractAddress);
+  }
 }
 

@@ -50,4 +50,10 @@ public class NftV2ContractDecoder {
       default -> new DecodedTransactions("Unknown");
     };
   }
+
+  public TokenStateData getTokenState(String contractAddress) {
+    var balanceMap = BlockchainUtils.getBalanceNft(contractAddress);
+    return new TokenStateData(balanceMap, contractAddress);
+  }
 }
+

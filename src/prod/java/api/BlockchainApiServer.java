@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.partisiablockchain.language.TokenContract;
+import com.partisiablockchain.BlockchainAddress;
 import db.DynamoDb;
 import decodeEvents.BlockchainUtils;
 import decodeEvents.ContractType;
@@ -53,12 +53,55 @@ public class BlockchainApiServer {
       .build());
 
     app.post("/decode", ctx -> BlockchainApiServer.handleDecodeRequest(ctx, dynamoDb));
+    app.post("/contractState", ctx -> BlockchainApiServer.getContractState(ctx, dynamoDb));
     app.get("/decode2", ctx -> {
       ctx.result("fadsfas");
     });
     app.get("/", ctx -> {
       ctx.status(200).result("OK");
     });
+  }
+
+  private static void getContractState(Context ctx, DynamoDb dynamoDbClient) {
+    List<String> request;
+    try {
+      request = getDecodeContractStateRequest(ctx);
+    } catch (JsonProcessingException e) {
+      throw new RuntimeException(e);
+    }
+
+    var response = request.stream().map(req -> {
+
+
+      BlockchainUtils.DecodedContract decodedContract = new BlockchainUtils.DecodedContract(BlockchainAddress.fromString(req), "", true);
+      ContractType contractType = new IdentifyContractType().getContractType(decodedContract, dynamoDbClient);
+      if (contractType == null) {
+        return "";
+      }
+      switch (contractType) {
+        case TokenV1 -> {
+          TokenContractDecoder tokenContractDecoder = new TokenContractDecoder();
+          return tokenContractDecoder.getTokenState(decodedContract.contractAddress().writeAsString());
+        }
+        case TokenV2 -> {
+          TokenV2ContractDecoder tokenContractDecoder = new TokenV2ContractDecoder();
+          return tokenContractDecoder.getTokenState(decodedContract.contractAddress().writeAsString());
+        }
+        case NftV1 -> {
+          return new NftContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
+        }
+        case NftV2 -> {
+          return new NftV2ContractDecoder().getTokenState(decodedContract.contractAddress().writeAsString());
+        }
+        default -> {
+          return "";
+        }
+      }
+
+
+    }).collect(Collectors.toList());
+
+    ctx.json(response);
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
@@ -168,6 +211,16 @@ public class BlockchainApiServer {
     String jsonBody = ctx.body();
     ObjectMapper objectMapper = new ObjectMapper();
     List<TransactionPayload> transactionPayloads = objectMapper.readValue(jsonBody, new TypeReference<>() {
+    });
+
+    return transactionPayloads;
+  }
+
+  @NotNull
+  private static List<String> getDecodeContractStateRequest(Context ctx) throws JsonProcessingException {
+    String jsonBody = ctx.body();
+    ObjectMapper objectMapper = new ObjectMapper();
+    List<String> transactionPayloads = objectMapper.readValue(jsonBody, new TypeReference<>() {
     });
 
     return transactionPayloads;

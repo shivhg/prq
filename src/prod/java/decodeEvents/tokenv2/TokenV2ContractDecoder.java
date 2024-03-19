@@ -61,4 +61,14 @@ public class TokenV2ContractDecoder {
       default -> new DecodedTransactions("Unknown");
     };
   }
+
+  public TokenMintResponse getTokenDetailsDetails(String contractAddress) {
+    var balanceMap = BlockchainUtils.getBalance(contractAddress);
+    return new TokenMintResponse(balanceMap, contractAddress);
+  }
+
+  public TokenStateResponse getTokenState(String contractAddress) {
+    var balanceMap = BlockchainUtils.getBalance(contractAddress);
+    return new TokenStateResponse(balanceMap, contractAddress);
+  }
 }

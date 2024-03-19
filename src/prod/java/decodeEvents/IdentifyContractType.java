@@ -118,7 +118,8 @@ public class IdentifyContractType {
     }
 
     FileAbi fileAbi;
-    if (decodedContract.isNewContract()) {
+    Boolean newContract = decodedContract.isNewContract();
+    if (newContract) {
       fileAbi = new AbiParser(Base64.getDecoder().decode(decodedContract.payload())).parseAbi();
     } else {
       String abi = BlockchainUtils.getAbi(contractAddress).abi();

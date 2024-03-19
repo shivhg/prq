@@ -1,5 +1,3 @@
-package decodeEvents.nftv2;
+package decodeEvents.nft;
 
-import com.partisiablockchain.language.NftContract;
-
-public record TokenContractData(NftContract.NFTContractState state, String contractAddress) { }
+public record TokenContractData(java.util.Map<java.math.BigInteger, com.partisiablockchain.BlockchainAddress> state, String contractAddress) { }

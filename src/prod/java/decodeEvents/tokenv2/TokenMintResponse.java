@@ -1,5 +1,3 @@
-package decodeEvents.token;
+package decodeEvents.tokenv2;
 
-import com.partisiablockchain.language.TokenContract;
-
-public record TokenMintResponse(TokenContract.TokenState state, String contractAddress) { }
+public record TokenMintResponse(java.util.Map<String, java.math.BigInteger> state, String contractAddress) { }

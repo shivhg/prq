@@ -1,8 +1,11 @@
 package decodeEvents.nft;
 
+import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Objects;
 
 import com.partisiablockchain.language.NftContract;
+import com.partisiablockchain.language.abiclient.state.StateBytes;
 import decodeEvents.BlockchainUtils;
 import decodeEvents.DecodedTransactions;
 import decodeEvents.NftBurnResponse;
@@ -49,5 +52,18 @@ public class NftContractDecoder {
       }
       default -> new DecodedTransactions("Unknown");
     };
+  }
+
+  public TokenContractData getTokenDetailsDetails(String contractAddress) {
+    var contractDetails = BlockchainUtils.getAbi(contractAddress);
+    if (contractDetails.abi() == null || Objects.equals(contractDetails.abi(), "")) {
+      throw new RuntimeException("Failed to get abi " + contractAddress);
+    }
+
+    NftContract.NFTContractState tokenState = NftContract.NFTContractState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
+    if (tokenState == null) {
+      return null;
+    }
+    return new TokenContractData(tokenState.owners(), contractAddress);
   }
 }
