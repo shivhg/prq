@@ -53,7 +53,7 @@ public class NftV2ContractDecoder {
 
   public TokenStateData getTokenState(String contractAddress) {
     var balanceMap = BlockchainUtils.getBalanceNft(contractAddress);
-    return new TokenStateData(balanceMap, contractAddress);
+    return new TokenStateData(balanceMap, contractAddress, "MPC721V2");
   }
 }
 

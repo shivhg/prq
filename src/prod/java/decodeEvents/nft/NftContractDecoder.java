@@ -64,6 +64,6 @@ public class NftContractDecoder {
     if (tokenState == null) {
       return null;
     }
-    return new TokenContractData(tokenState.owners(), contractAddress);
+    return new TokenContractData(tokenState.owners(), contractAddress, "MPC721V1");
   }
 }

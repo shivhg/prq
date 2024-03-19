@@ -69,6 +69,6 @@ public class TokenV2ContractDecoder {
 
   public TokenStateResponse getTokenState(String contractAddress) {
     var balanceMap = BlockchainUtils.getBalance(contractAddress);
-    return new TokenStateResponse(balanceMap, contractAddress);
+    return new TokenStateResponse(balanceMap, contractAddress, "MPC20V2");
   }
 }

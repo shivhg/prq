@@ -74,7 +74,7 @@ public class BlockchainUtils {
   }
 
   public static ContractData getAbi(String contractAddress) {
-    String url = BlockchainUtils.TESTNET_NODE_ENDPOINT + "/chain/contracts/" + contractAddress;
+    String url = BlockchainUtils.BLOCKCHAIN_NODE_ENDPOINT + "/chain/contracts/" + contractAddress;
 
     String responseBody = null;
     String abi = null;
@@ -114,7 +114,7 @@ public class BlockchainUtils {
 
 
   public static Map<String, BigInteger> getBalance(String contractAddressStr) {
-    String NodeEndpoint = TESTNET_NODE_ENDPOINT;
+    String NodeEndpoint = BLOCKCHAIN_NODE_ENDPOINT;
     BlockchainAddress contractAddress = BlockchainAddress.fromString(contractAddressStr);
 
     return getBalances(NodeEndpoint, contractAddress);
@@ -165,7 +165,7 @@ public class BlockchainUtils {
   }
 
   public static Map<String, BlockchainAddress> getBalanceNft(String contractAddressStr) {
-    String NodeEndpoint = TESTNET_NODE_ENDPOINT;
+    String NodeEndpoint = BLOCKCHAIN_NODE_ENDPOINT;
     BlockchainAddress contractAddress = BlockchainAddress.fromString(contractAddressStr);
 
     return getBalancesNft(NodeEndpoint, contractAddress);

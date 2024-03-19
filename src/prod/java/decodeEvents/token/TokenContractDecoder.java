@@ -86,7 +86,7 @@ public class TokenContractDecoder {
     if (tokenState == null) {
       return null;
     }
-    return new TokenStateResponse(tokenState.balances(), contractAddress);
+    return new TokenStateResponse(tokenState.balances(), contractAddress, "MPC20V1");
   }
 }
 
