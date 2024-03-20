@@ -33,3 +33,11 @@ else
     echo "Invalid choice. Exiting."
     exit 1
 fi
+
+#mkdir tempJarDir
+#cd tempJarDir
+#jar xf ../your-jar-file.jar
+#rm META-INF/*.SF META-INF/*.DSA META-INF/*.RSA
+#jar cfm ../your-new-jar-file.jar META-INF/MANIFEST.MF *
+#cd ..
+#rm -rf tempJarDir
