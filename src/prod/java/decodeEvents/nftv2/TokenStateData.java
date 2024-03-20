@@ -1,4 +1,4 @@
 package decodeEvents.nftv2;
 
-public record TokenStateData(java.util.Map<String, com.partisiablockchain.BlockchainAddress> state, String contractAddress,
-                             String contractType) { }
+public record TokenStateData(java.util.Map<String, String> state, String contractAddress,
+                             String mpc721V1) { }

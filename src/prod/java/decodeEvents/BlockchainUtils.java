@@ -24,7 +24,7 @@ import com.secata.stream.SafeDataOutputStream;
 
 public class BlockchainUtils {
   static final String BLOCKCHAIN_NODE_ENDPOINT = "http://34.145.182.185:8080";
-  static final String TESTNET_NODE_ENDPOINT = "https://node1.testnet.partisiablockchain.com";
+//  static final String BLOCKCHAIN_NODE_ENDPOINT = "https://node1.testnet.partisiablockchain.com";
 
   public static DecodedContract decodeEventPayload(String payloadStr) {
     var payload = Base64.getDecoder().decode(payloadStr);
@@ -152,7 +152,7 @@ public class BlockchainUtils {
       List<Map.Entry<BlockchainAddress, BigInteger>> entries =
         readTenBalances(blockchainClient, 0, lastKey, contractAddress);
       for (Map.Entry<BlockchainAddress, BigInteger> entry : entries) {
-        balancesMap.put(entry.getKey().toString(), entry.getValue());
+        balancesMap.put(entry.getKey().writeAsString(), entry.getValue());
       }
 
       if (entries.size() < 100) {
@@ -164,17 +164,17 @@ public class BlockchainUtils {
     return balancesMap;
   }
 
-  public static Map<String, BlockchainAddress> getBalanceNft(String contractAddressStr) {
+  public static Map<String, String> getBalanceNft(String contractAddressStr) {
     String NodeEndpoint = BLOCKCHAIN_NODE_ENDPOINT;
     BlockchainAddress contractAddress = BlockchainAddress.fromString(contractAddressStr);
 
     return getBalancesNft(NodeEndpoint, contractAddress);
   }
 
-  private static Map<String, BlockchainAddress> getBalancesNft(String NodeEndpoint, BlockchainAddress contractAddress) {
+  private static Map<String, String> getBalancesNft(String NodeEndpoint, BlockchainAddress contractAddress) {
     final BlockchainClient blockchainClient =
       BlockchainClient.create(NodeEndpoint, 3);
-    Map<String, BlockchainAddress> balancesMap = new HashMap<>();
+    Map<String, String> balancesMap = new HashMap<>();
 
 
     // It is also possible to query multiple avl entries at once using the getNextN endpoint
@@ -185,7 +185,7 @@ public class BlockchainUtils {
       List<Map.Entry<String, BlockchainAddress>> entries =
         readTenBalancesNft(blockchainClient, 0, lastKey, contractAddress);
       for (Map.Entry<String, BlockchainAddress> entry : entries) {
-        balancesMap.put(entry.getKey().toString(), entry.getValue());
+        balancesMap.put(entry.getKey().toString(), entry.getValue().writeAsString());
       }
 
       if (entries.size() < 100) {
