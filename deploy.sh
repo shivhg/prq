@@ -34,10 +34,10 @@ else
     exit 1
 fi
 
-#mkdir tempJarDir
-#cd tempJarDir
-#jar xf ../your-jar-file.jar
-#rm META-INF/*.SF META-INF/*.DSA META-INF/*.RSA
-#jar cfm ../your-new-jar-file.jar META-INF/MANIFEST.MF *
-#cd ..
-#rm -rf tempJarDir
+mkdir tempJarDir
+cd tempJarDir
+jar xf ../out/artifacts/partisia_contract_decoder_jar/partisia-contract-decoder.jar
+rm META-INF/*.SF META-INF/*.DSA
+jar cfm ../target/your-new-jar-file.jar META-INF/MANIFEST.MF *
+cd ..
+rm -rf tempJarDir

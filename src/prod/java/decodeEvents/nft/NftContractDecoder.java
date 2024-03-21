@@ -55,15 +55,6 @@ public class NftContractDecoder {
   }
 
   public TokenContractData getTokenDetailsDetails(String contractAddress) {
-    var contractDetails = BlockchainUtils.getAbi(contractAddress);
-    if (contractDetails.abi() == null || Objects.equals(contractDetails.abi(), "")) {
-      throw new RuntimeException("Failed to get abi " + contractAddress);
-    }
-
-    NftContract.NFTContractState tokenState = NftContract.NFTContractState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
-    if (tokenState == null) {
-      return null;
-    }
-    return new TokenContractData(tokenState.owners(), contractAddress, "MPC721V1");
+    return new TokenContractData(BlockchainUtils.getNftV1Balance(contractAddress), contractAddress, "MPC721V1");
   }
 }

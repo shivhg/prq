@@ -5,22 +5,22 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.HashMap;
-import java.util.HexFormat;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partisiablockchain.BlockchainAddress;
 import com.partisiablockchain.client.BlockchainClient;
+import com.partisiablockchain.dto.ContractState;
 import com.partisiablockchain.language.TransactionAndEventDeserializationGenerated;
 import com.partisiablockchain.language.abiclient.state.StateReader;
+import com.partisiablockchain.language.abiclient.value.ScValue;
+import com.partisiablockchain.language.abiclient.value.ScValueStruct;
 import com.partisiablockchain.language.abimodel.model.TypeSpec;
+import com.partisiablockchain.language.abimodel.parser.AbiParser;
 import com.secata.stream.SafeDataInputStream;
 import com.secata.stream.SafeDataOutputStream;
+import com.secata.tools.coverage.ExceptionConverter;
 
 public class BlockchainUtils {
   static final String BLOCKCHAIN_NODE_ENDPOINT = "http://34.145.182.185:8080";
@@ -232,6 +232,52 @@ public class BlockchainUtils {
     // Convert the trimmed byte array to a decimal string using BigInteger
     BigInteger number = new BigInteger(1, trimmedBytes);
     return number.toString();
+  }
+
+  public static Map<String, BigInteger> gotTokenV1Balance(String contractAddress) {
+    final BlockchainClient blockchainClient =
+            BlockchainClient.create(BLOCKCHAIN_NODE_ENDPOINT, 3);
+
+    Map<String, BigInteger> bal = new HashMap<>();
+    ContractState contractState =
+            blockchainClient.getContractState(BlockchainAddress.fromString(contractAddress), BlockchainClient.StateOutput.BINARY);
+    byte[] stateBytes =
+            ExceptionConverter.call(() -> contractState.serializedContract().binaryValue());
+
+
+    ScValueStruct scValueStruct =
+            new StateReader(stateBytes, new AbiParser(contractState.abi()).parseAbi().contract())
+                    .readState();
+    LinkedHashMap<ScValue, ScValue> balancesTreeId = scValueStruct.getFieldValue("balances").mapValue().map();
+
+    for (Map.Entry<ScValue, ScValue> entry : balancesTreeId.entrySet()) {
+      BlockchainAddress x = SafeDataInputStream.readFully(entry.getKey().addressValue().bytes(), BlockchainAddress::read);
+      bal.put(x.writeAsString(), entry.getValue().u128Value());
+    }
+
+    return bal;
+  }
+
+  public static Map<BigInteger, String> getNftV1Balance(String contractAddress) {
+    BlockchainClient blockchainClient = BlockchainClient.create(BLOCKCHAIN_NODE_ENDPOINT, 3);
+    Map<BigInteger, String> bal = new HashMap<>();
+    ContractState contractState =
+            blockchainClient.getContractState(BlockchainAddress.fromString(contractAddress), BlockchainClient.StateOutput.BINARY);
+    byte[] stateBytes =
+            ExceptionConverter.call(() -> contractState.serializedContract().binaryValue());
+
+
+    ScValueStruct scValueStruct =
+            new StateReader(stateBytes, new AbiParser(contractState.abi()).parseAbi().contract())
+                    .readState();
+    LinkedHashMap<ScValue, ScValue> balancesTreeId = scValueStruct.getFieldValue("owners").mapValue().map();
+
+    for (Map.Entry<ScValue, ScValue> entry : balancesTreeId.entrySet()) {
+      BlockchainAddress x = SafeDataInputStream.readFully(entry.getValue().addressValue().bytes(), BlockchainAddress::read);
+      bal.put(entry.getKey().u128Value(), x.writeAsString());
+    }
+
+    return bal;
   }
 
 }
