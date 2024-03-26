@@ -30,7 +30,7 @@ public class NftV2ContractDecoder {
 
   @SuppressWarnings("rawtypes")
   public DecodedTransactions decode(String payloadStr) {
-    var decodedContract = BlockchainUtils.decodeEventPayload(payloadStr);
+    var decodedContract = BlockchainUtils.decodeEventPayload(payloadStr, false);
     return switch (decodedContract.payload().substring(0, 2)) {
       case "03" -> {
         DecodedTransactions<NftTransferFromResponse> decodedTransactions = transferNft(decodedContract);

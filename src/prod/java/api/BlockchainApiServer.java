@@ -5,13 +5,12 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partisiablockchain.BlockchainAddress;
+import com.partisiablockchain.language.abiclient.state.StateReader;
 import db.DynamoDb;
-import decodeEvents.BlockchainUtils;
-import decodeEvents.ContractType;
-import decodeEvents.DecodedTransactions;
-import decodeEvents.IdentifyContractType;
+import decodeEvents.*;
 import decodeEvents.nft.NftContractDecoder;
 import decodeEvents.nftv2.NftV2ContractDecoder;
 import decodeEvents.token.TokenContractDecoder;
@@ -26,204 +25,197 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 public class BlockchainApiServer {
-  private static final String ACCESS_KEY = "AKIAXB43CIDHMW3AEGKW"; // Placeholder, replace with actual access key
-  private static final String SECRET_KEY = "3viFZ8cpezVMoC/DpX2dxWGdsqTy6uzEYsTs5Yek"; // Placeholder, replace with actual secret key
-  private static final String REGION = "us-east-1";
+    private static final String ACCESS_KEY = "AKIAXB43CIDHMW3AEGKW"; // Placeholder, replace with actual access key
+    private static final String SECRET_KEY = "3viFZ8cpezVMoC/DpX2dxWGdsqTy6uzEYsTs5Yek"; // Placeholder, replace with actual secret key
+    private static final String REGION = "us-east-1";
 
-  public static void main(String[] args) {
-    Javalin app = Javalin.create(config -> {
-      config.http.maxRequestSize = 10 * 1024 * 1024; // Set to 10MB
-    }).start(7000);
+    public static void main(String[] args) {
+        Javalin app = Javalin.create(config -> {
+            config.http.maxRequestSize = 10 * 1024 * 1024; // Set to 10MB
+        }).start(7000);
 
-    app.before(ctx -> {
-      String body = ctx.body();
-      // Log the entire payload
-      if (body.length() > 10000000) {
-        System.out.println("Payload: " + body);
-      }
-    });
+        app.before(ctx -> {
+            String body = ctx.body();
+            // Log the entire payload
+            if (body.length() > 10000000) {
+                System.out.println("Payload: " + body);
+            }
+        });
 
 
+        AwsBasicCredentials awsBasicCredentials = AwsBasicCredentials.create(ACCESS_KEY, SECRET_KEY);
 
-    AwsBasicCredentials awsBasicCredentials = AwsBasicCredentials.create(ACCESS_KEY, SECRET_KEY);
+        DynamoDb dynamoDb = new DynamoDb(DynamoDbClient.builder()
+                .credentialsProvider(StaticCredentialsProvider.create(awsBasicCredentials))
+                .region(Region.of(REGION))
+                .build());
 
-    DynamoDb dynamoDb = new DynamoDb(DynamoDbClient.builder()
-      .credentialsProvider(StaticCredentialsProvider.create(awsBasicCredentials))
-      .region(Region.of(REGION))
-      .build());
-
-    app.post("/decode", ctx -> BlockchainApiServer.handleDecodeRequest(ctx, dynamoDb));
-    app.post("/contractState", ctx -> BlockchainApiServer.getContractState(ctx, dynamoDb));
-    app.get("/decode2", ctx -> {
-      ctx.result("fadsfas");
-    });
-    app.get("/", ctx -> {
-      ctx.status(200).result("OK");
-    });
-  }
-
-  private static void getContractState(Context ctx, DynamoDb dynamoDbClient) {
-    List<String> request;
-    try {
-      request = getDecodeContractStateRequest(ctx);
-    } catch (JsonProcessingException e) {
-      throw new RuntimeException(e);
+        app.post("/decode", ctx -> BlockchainApiServer.handleDecodeRequest(ctx, dynamoDb));
+        app.post("/contractState", ctx -> BlockchainApiServer.getContractState(ctx, dynamoDb));
+        app.get("/decode2", ctx -> {
+            ctx.result("fadsfas");
+        });
+        app.get("/", ctx -> {
+            ctx.status(200).result("OK");
+        });
     }
 
-    var response = request.stream().map(req -> {
-
-
-      BlockchainUtils.DecodedContract decodedContract = new BlockchainUtils.DecodedContract(BlockchainAddress.fromString(req), "", true);
-      ContractType contractType = new IdentifyContractType().getContractType(decodedContract, dynamoDbClient);
-      if (contractType == null) {
-        return "";
-      }
-      switch (contractType) {
-        case TokenV1 -> {
-          TokenContractDecoder tokenContractDecoder = new TokenContractDecoder();
-          return tokenContractDecoder.getTokenState(decodedContract.contractAddress().writeAsString());
-        }
-        case TokenV2 -> {
-          TokenV2ContractDecoder tokenContractDecoder = new TokenV2ContractDecoder();
-          return tokenContractDecoder.getTokenState(decodedContract.contractAddress().writeAsString());
-        }
-        case NftV1 -> {
-          return new NftContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
-        }
-        case NftV2 -> {
-          return new NftV2ContractDecoder().getTokenState(decodedContract.contractAddress().writeAsString());
-        }
-        default -> {
-          return "";
-        }
-      }
-
-
-    }).collect(Collectors.toList());
-
-    ctx.json(response);
-  }
-
-  @SuppressWarnings({"rawtypes", "unchecked"})
-  private static void handleDecodeRequest(Context ctx, DynamoDb dynamoDbClient) throws JsonProcessingException {
-    List<TransactionPayload> request = null;
-    try {
-      request = getDecodeTransactionsRequest(ctx);
-    } catch (Exception ex) {
-      System.out.println("Request invalid");
-      System.out.println(ctx.body());
-      ctx.status(400).result("Request cannot be decoded");
-    }
-
-    var response = request.stream().map(req -> {
-      if (req.isEvent()) {
-        BlockchainUtils.DecodedContract decodedContract = null;
+    private static void getContractState(Context ctx, DynamoDb dynamoDbClient) {
+        List<String> request;
         try {
-          decodedContract = BlockchainUtils.decodeEventPayload(req.transactionPayload());
+            request = getDecodeContractStateRequest(ctx);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+        var response = request.stream().map(req -> {
+
+
+            BlockchainUtils.DecodedContract decodedContract = new BlockchainUtils.DecodedContract(BlockchainAddress.fromString(req), "", true);
+            ContractType contractType = new IdentifyContractType().getContractType(decodedContract, dynamoDbClient);
+            if (contractType == null) {
+                return "";
+            }
+            switch (contractType) {
+                case TokenV1 -> {
+                    TokenContractDecoder tokenContractDecoder = new TokenContractDecoder();
+                    return tokenContractDecoder.getTokenState(decodedContract.contractAddress().writeAsString());
+                }
+                case TokenV2 -> {
+                    TokenV2ContractDecoder tokenContractDecoder = new TokenV2ContractDecoder();
+                    return tokenContractDecoder.getTokenState(decodedContract.contractAddress().writeAsString());
+                }
+                case NftV1 -> {
+                    return new NftContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
+                }
+                case NftV2 -> {
+                    return new NftV2ContractDecoder().getTokenState(decodedContract.contractAddress().writeAsString());
+                }
+                default -> {
+                    return "";
+                }
+            }
+
+
+        }).collect(Collectors.toList());
+
+        ctx.json(response);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void handleDecodeRequest(Context ctx, DynamoDb dynamoDbClient) throws JsonProcessingException {
+        List<TransactionPayload> request = null;
+        try {
+            request = getDecodeTransactionsRequest(ctx);
         } catch (Exception ex) {
-          System.out.println(ex);
-          System.out.println(req.transactionPayload());
-        }
-        if (decodedContract.contractAddress() == null) {
-          DecodedTransactions decode = new DecodedTransactions("Unknown");
-          decode.setEventId(req.eventId());
-          decode.setShardId(req.shardId());
-          return decode;
+            System.out.println("Request invalid");
+            System.out.println(ctx.body());
+            ctx.status(400).result("Request cannot be decoded");
         }
 
-
-        ContractType contractType = new IdentifyContractType().getContractType(decodedContract, dynamoDbClient);
-        if (contractType == null) {
-          DecodedTransactions decode = new DecodedTransactions("Unknown");
-          decode.setEventId(req.eventId());
-          decode.setShardId(req.shardId());
-          return decode;
-        }
-        switch (contractType) {
-          case TokenV1 -> {
-            TokenContractDecoder tokenContractDecoder = new TokenContractDecoder();
-            DecodedTransactions decode = tokenContractDecoder.decode(req.transactionPayload());
-            decode.setEventId(req.eventId());
-            decode.setShardId(req.shardId());
-            if (decodedContract.isNewContract()) {
-              TokenMintResponse tokenDetailsDetails = tokenContractDecoder.getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
-              if (tokenDetailsDetails == null) {
-                decode.setEventType("Unknown");
-                return decode;
-              }
-              decode.setEventType("Mint");
-              decode.setContractType("MPC20V1");
-
-              decode.setDecodedArguments(tokenDetailsDetails);
+        var response = request.stream().map(req -> {
+            BlockchainUtils.DecodedContract decodedContract = null;
+            try {
+                decodedContract = BlockchainUtils.decodeEventPayload(req.transactionPayload(), req.isEvent());
+            } catch (Exception ex) {
+                System.out.println(ex);
+                System.out.println(req.transactionPayload());
+                return new DecodedTransactions("Unknown");
             }
-            return decode;
-          }
-          case NftV1 -> {
-            DecodedTransactions decode = new NftContractDecoder().decode(req.transactionPayload());
-            decode.setEventId(req.eventId());
-            decode.setShardId(req.shardId());
-            return decode;
-          }
-          case TokenV2 -> {
-            TokenV2ContractDecoder tokenV2ContractDecoder = new TokenV2ContractDecoder();
-            DecodedTransactions decode = tokenV2ContractDecoder.decode(req.transactionPayload());
-            decode.setEventId(req.eventId());
-            decode.setShardId(req.shardId());
 
-            if (decodedContract.isNewContract()) {
-              TokenMintResponse tokenDetailsDetails = new TokenContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
-              if (tokenDetailsDetails == null) {
-                decode.setEventType("Unknown");
+            if (!decodedContract.eventType().equals("Transaction") || decodedContract.eventType().equals("SignedTransaction")) {
+                DecodedTransactions decode = new DecodedTransactions(decodedContract.eventType());
+                decode.setEventId(req.eventId());
+                decode.setShardId(req.shardId());
+                decode.setContractAddress(decodedContract.contractAddress().writeAsString());
                 return decode;
-              }
-
-              decode.setEventType("Mint");
-              decode.setContractType("MPC20V2");
-
-              decode.setDecodedArguments(tokenDetailsDetails);
             }
-            return decode;
-          }
-          case NftV2 -> {
-            DecodedTransactions decode = new NftV2ContractDecoder().decode(req.transactionPayload());
-            decode.setEventId(req.eventId());
-            decode.setShardId(req.shardId());
-            return decode;
-          }
-          default -> {
+
+            if (decodedContract.contractAddress() == null) {
+                DecodedTransactions decode = new DecodedTransactions("Unknown");
+                decode.setEventId(req.eventId());
+                decode.setShardId(req.shardId());
+                return decode;
+            }
+
+
+            ContractType contractType = new IdentifyContractType().getContractType(decodedContract, dynamoDbClient);
+            if (contractType == null) {
+                DecodedTransactions decode = new DecodedTransactions("Unknown");
+                decode.setEventId(req.eventId());
+                decode.setShardId(req.shardId());
+                return decode;
+            }
+
+            JsonNode decodedArguments = null;
+            if (!decodedContract.isNewContract()) {
+                decodedArguments = BlockchainUtils.boycContractDecode(req.transactionPayload(), decodedContract.contractAddress().writeAsString(), dynamoDbClient);
+            }
+
             DecodedTransactions decode = new DecodedTransactions("Unknown");
+
+            decode.setContractAddress(decodedContract.contractAddress().writeAsString());
+            decode.setDecodedArguments(decodedArguments);
             decode.setEventId(req.eventId());
             decode.setShardId(req.shardId());
+
+
+            switch (contractType) {
+                case NftV1 -> {
+                    decode.setContractType("MPC721V1");
+                }
+                case NftV2 -> {
+                    decode.setContractType("MPC721V2");
+                }
+                case TokenV1 -> {
+                    decode.setContractType("MPC20V1");
+                    if (decodedContract.isNewContract()) {
+                        TokenMintResponse tokenDetailsDetails = new TokenContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
+                        if (tokenDetailsDetails != null) {
+                            decode.setContractType("MPC20V1");
+                            decode.setDecodedArguments(tokenDetailsDetails);
+                        }
+                    }
+                }
+                case TokenV2 -> {
+                    decode.setContractType("MPC20V2");
+                    if (decodedContract.isNewContract()) {
+                        TokenMintResponse tokenDetailsDetails = new TokenContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
+                        if (tokenDetailsDetails != null) {
+                            decode.setContractType("Unknown");
+                            decode.setDecodedArguments(tokenDetailsDetails);
+                        }
+                    }
+                }
+
+                case BOYC -> decode.setContractType("BOYC");
+            }
+
             return decode;
-          }
-        }
-      }
-
-      return null;
-    }).collect(Collectors.toList());
+        }).collect(Collectors.toList());
 
 
-    ctx.json(response);
-  }
+        ctx.json(response);
+    }
 
-  @NotNull
-  private static List<TransactionPayload> getDecodeTransactionsRequest(Context ctx) throws JsonProcessingException {
-    String jsonBody = ctx.body();
-    ObjectMapper objectMapper = new ObjectMapper();
-    List<TransactionPayload> transactionPayloads = objectMapper.readValue(jsonBody, new TypeReference<>() {
-    });
+    @NotNull
+    private static List<TransactionPayload> getDecodeTransactionsRequest(Context ctx) throws JsonProcessingException {
+        String jsonBody = ctx.body();
+        ObjectMapper objectMapper = new ObjectMapper();
+        List<TransactionPayload> transactionPayloads = objectMapper.readValue(jsonBody, new TypeReference<>() {
+        });
 
-    return transactionPayloads;
-  }
+        return transactionPayloads;
+    }
 
-  @NotNull
-  private static List<String> getDecodeContractStateRequest(Context ctx) throws JsonProcessingException {
-    String jsonBody = ctx.body();
-    ObjectMapper objectMapper = new ObjectMapper();
-    List<String> transactionPayloads = objectMapper.readValue(jsonBody, new TypeReference<>() {
-    });
+    @NotNull
+    private static List<String> getDecodeContractStateRequest(Context ctx) throws JsonProcessingException {
+        String jsonBody = ctx.body();
+        ObjectMapper objectMapper = new ObjectMapper();
+        List<String> transactionPayloads = objectMapper.readValue(jsonBody, new TypeReference<>() {
+        });
 
-    return transactionPayloads;
-  }
+        return transactionPayloads;
+    }
 }
 

@@ -1,11 +1,8 @@
 package decodeEvents.nft;
 
-import java.util.Base64;
 import java.util.HexFormat;
-import java.util.Objects;
 
 import com.partisiablockchain.language.NftContract;
-import com.partisiablockchain.language.abiclient.state.StateBytes;
 import decodeEvents.BlockchainUtils;
 import decodeEvents.DecodedTransactions;
 import decodeEvents.NftBurnResponse;
@@ -33,7 +30,7 @@ public class NftContractDecoder {
 
   @SuppressWarnings("rawtypes")
   public DecodedTransactions decode(String payloadStr) {
-    var decodedContract = BlockchainUtils.decodeEventPayload(payloadStr);
+    var decodedContract = BlockchainUtils.decodeEventPayload(payloadStr, false);
     return switch (decodedContract.payload().substring(0, 2)) {
       case "03" -> {
         DecodedTransactions<NftTransferFromResponse> decodedTransactions = transferNft(decodedContract);

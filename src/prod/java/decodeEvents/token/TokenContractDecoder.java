@@ -42,7 +42,7 @@ public class TokenContractDecoder {
 
   @SuppressWarnings("rawtypes")
   public DecodedTransactions decode(String payloadStr) {
-    var decodedContract = BlockchainUtils.decodeEventPayload(payloadStr);
+    var decodedContract = BlockchainUtils.decodeEventPayload(payloadStr, false);
     return switch (decodedContract.payload().substring(0, 2)) {
       case "01" -> {
         DecodedTransactions<TokenSingleTransferResponse> decodedTransactions = singleTransfer(decodedContract);
@@ -73,7 +73,8 @@ public class TokenContractDecoder {
     if (tokenState == null) {
       return null;
     }
-    return new TokenMintResponse(tokenState, contractAddress);
+
+    return new TokenMintResponse(tokenState, "mint");
   }
 
   public TokenStateResponse getTokenState(String contractAddress) {

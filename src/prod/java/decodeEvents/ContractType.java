@@ -5,5 +5,7 @@ public enum ContractType {
   TokenV2,
   NftV1,
   NftV2,
-  NonTargeted
+  NonTargeted,
+
+  BOYC
 }

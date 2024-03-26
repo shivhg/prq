@@ -41,7 +41,7 @@ public class TokenV2ContractDecoder {
 
   @SuppressWarnings("rawtypes")
   public DecodedTransactions decode(String payloadStr) {
-    var decodedContract = BlockchainUtils.decodeEventPayload(payloadStr);
+    var decodedContract = BlockchainUtils.decodeEventPayload(payloadStr, false);
     return switch (decodedContract.payload().substring(0, 2)) {
       case "01" -> {
         DecodedTransactions<TokenSingleTransferResponse> decodedTransactions = singleTransfer(decodedContract);

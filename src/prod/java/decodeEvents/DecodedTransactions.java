@@ -1,11 +1,27 @@
 package decodeEvents;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 public class DecodedTransactions<T> {
   private String eventId;
   private String shardId;
   private String contractType;
+
+  public String getContractAddress() {
+    return contractAddress;
+  }
+
+  public void setContractAddress(String contractAddress) {
+    this.contractAddress = contractAddress;
+  }
+
+  private String contractAddress;
   private String eventType;
   private T decodedArguments;
+
+  public DecodedTransactions(T decodedArguments) {
+    this.decodedArguments = decodedArguments;
+  }
 
   public String getEventId() {
     return eventId;
