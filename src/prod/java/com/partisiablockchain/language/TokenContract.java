@@ -70,6 +70,14 @@ public final class TokenContract {
       );
     }
 
+    public static int byteToUnsignedInt(byte b) {
+      return b & 0xFF;
+    }
+
+    public int getDecimals() {
+      return byteToUnsignedInt(this.decimals);
+    }
+
     public String getOwnerAddress() {
       return owner.writeAsString();
     }

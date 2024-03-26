@@ -1,5 +1,6 @@
 package decodeEvents.token;
 
+import java.math.BigInteger;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;

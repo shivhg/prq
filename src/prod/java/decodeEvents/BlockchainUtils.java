@@ -329,10 +329,13 @@ public class BlockchainUtils {
                 ExceptionConverter.call(() -> contractState.serializedContract().binaryValue());
 
 
-        StateReader stateReader = new StateReader(stateBytes, new AbiParser(contractState.abi()).parseAbi().contract());
+        byte[] abi = contractState.abi();
+        AbiParser abiParser = new AbiParser(abi);
+        FileAbi fileAbi = abiParser.parseAbi();
+        StateReader stateReader = new StateReader(stateBytes, fileAbi.contract());
         ScValueStruct state = stateReader.readState();
         System.out.println(state.getFieldValue("name"));
-        System.out.println(state.getFieldValue("decimals"));
+        System.out.println(state.getFieldValue("decimals").u32Value());
         System.out.println(state.getFieldValue("symbol"));
 
         return state;
