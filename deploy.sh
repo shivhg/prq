@@ -41,3 +41,5 @@ rm META-INF/*.SF META-INF/*.DSA
 jar cfm ../target/your-new-jar-file.jar META-INF/MANIFEST.MF *
 cd ..
 rm -rf tempJarDir
+docker build -t us-east4-docker.pkg.dev/orbital-concord-298917/eucrypt/partisia-contract-decoder:latest .
+docker push us-east4-docker.pkg.dev/orbital-concord-298917/eucrypt/partisia-contract-decoder

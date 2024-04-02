@@ -81,6 +81,15 @@ public final class TokenV2 {
       );
     }
 
+    public int getDecimals() {
+      return TokenContract.TokenState.byteToUnsignedInt(this.decimals);
+    }
+
+    public String getOwnerAddress() {
+      return owner.writeAsString();
+    }
+
+
     public static TokenState deserialize(StateBytes state) {
       var structValue = new StateReader(state.state(), fileAbi.contract(), state.avlTrees()).readState();
       return TokenState.fromScValue(structValue);

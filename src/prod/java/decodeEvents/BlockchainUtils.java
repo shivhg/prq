@@ -14,7 +14,9 @@ import com.partisiablockchain.BlockchainAddress;
 import com.partisiablockchain.client.BlockchainClient;
 import com.partisiablockchain.dto.ContractState;
 import com.partisiablockchain.language.TransactionAndEventDeserializationGenerated;
+import com.partisiablockchain.language.abiclient.rpc.RpcReadException;
 import com.partisiablockchain.language.abiclient.rpc.RpcReader;
+import com.partisiablockchain.language.abiclient.rpc.RpcValueFn;
 import com.partisiablockchain.language.abiclient.state.StateReader;
 import com.partisiablockchain.language.abiclient.value.JsonRpcConverter;
 import com.partisiablockchain.language.abiclient.value.ScValue;
@@ -61,6 +63,7 @@ public class BlockchainUtils {
                 systemEventType = "Callback response";
                 addr = ((TransactionAndEventDeserializationGenerated.InnerSystemEvent.Callback) innerSystemEvent).callbackEvent().returnEnvelope().contract();
             }
+
             return new DecodedContract(addr, "", false, systemEventType);
         }
 
@@ -346,26 +349,35 @@ public class BlockchainUtils {
 //        byte[] abi2 = Base64.getDecoder().decode(abiStr);
 
 
-        byte[] abi;
-        var abiStr = dynamoDbClient.getContractType(contractAddress + "_ABI");
-        if (abiStr != null && !abiStr.isEmpty()) {
-            abi = Base64.getDecoder().decode(abiStr);
-        } else {
-            final BlockchainClient blockchainClient =
-                    BlockchainClient.create(BLOCKCHAIN_NODE_ENDPOINT, 3);
-            ContractState contractState =
-                    blockchainClient.getContractState(BlockchainAddress.fromString(contractAddress), BlockchainClient.StateOutput.BINARY);
-            abi = contractState.abi();
-            dynamoDbClient.putContractType(contractAddress + "_ABI", Base64.getEncoder().encodeToString(abi));
-        }
+      byte[] abi;
+      var abiStr = dynamoDbClient.getContractType(contractAddress + "_ABI");
+      if (abiStr != null && !abiStr.isEmpty()) {
+        abi = Base64.getDecoder().decode(abiStr);
+      } else {
+        final BlockchainClient blockchainClient =
+          BlockchainClient.create(BLOCKCHAIN_NODE_ENDPOINT, 3);
+        ContractState contractState =
+          blockchainClient.getContractState(BlockchainAddress.fromString(contractAddress), BlockchainClient.StateOutput.BINARY);
+        abi = contractState.abi();
+        dynamoDbClient.putContractType(contractAddress + "_ABI", Base64.getEncoder().encodeToString(abi));
+      }
 
 
-        FileAbi fileAbi = new AbiParser(abi).parseAbi();
-        var txPayload = decodeEventPayloadByte(payloadStr);
-        var rpcFn = new RpcReader(txPayload, fileAbi, FnKind.Action).readRpc();
+      FileAbi fileAbi = new AbiParser(abi).parseAbi();
+      var txPayload = decodeEventPayloadByte(payloadStr);
 
+      RpcValueFn rpcFn = null;
+      try {
+        rpcFn = new RpcReader(txPayload, fileAbi, FnKind.Action).readRpc();
+      } catch (RpcReadException ex) {
+        System.out.println("Failed to decoded for " + txPayload + " contract " + contractAddress);
+        return null;
+      } catch (Exception ex) {
+          System.out.println("Generic exception - Failed to decoded for " + txPayload + " contract " + contractAddress);
+          return null;
+      }
 
-        String name = rpcFn.fnAbi().name();
+      String name = rpcFn.fnAbi().name();
 //        if (Objects.equals(name, "transfer")) {
 //            BlockchainAddress x = SafeDataInputStream.readFully(rpcFn.arguments().get(0).addressValue().bytes(), BlockchainAddress::read);
 //            BigInteger x1 = rpcFn.arguments().get(1).u128Value();
@@ -375,18 +387,18 @@ public class BlockchainUtils {
 //        }
 
 
-        ObjectMapper objectMapper = new ObjectMapper();
-        JsonNode values = JsonRpcConverter.toJson(rpcFn);
-        String jsonString = null;
-        try {
-            jsonString = objectMapper.writeValueAsString(values);
-            System.out.println(jsonString);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+      ObjectMapper objectMapper = new ObjectMapper();
+      JsonNode values = JsonRpcConverter.toJson(rpcFn);
+      String jsonString = null;
+      try {
+        jsonString = objectMapper.writeValueAsString(values);
+        System.out.println(jsonString);
+      } catch (IOException e) {
+        e.printStackTrace();
+      }
 
 
-        return values;
+      return values;
     }
 
     public static Map<BigInteger, String> getNftV1Balance(String contractAddress) {

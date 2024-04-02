@@ -1,8 +1,11 @@
 package decodeEvents.nftv2;
 
+import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Objects;
 
 import com.partisiablockchain.language.NftV2Contract;
+import com.partisiablockchain.language.abiclient.state.StateBytes;
 import decodeEvents.BlockchainUtils;
 import decodeEvents.DecodedTransactions;
 import decodeEvents.NftBurnResponse;
@@ -54,6 +57,20 @@ public class NftV2ContractDecoder {
   public TokenStateData getTokenState(String contractAddress) {
     var balanceMap = BlockchainUtils.getBalanceNft(contractAddress);
     return new TokenStateData(balanceMap, contractAddress, "MPC721V2");
+  }
+
+  public NftMintResponse getTokenDetailsDetails(String contractAddress) {
+    var contractDetails = BlockchainUtils.getAbi(contractAddress);
+    if (contractDetails.abi() == null || Objects.equals(contractDetails.abi(), "")) {
+      throw new RuntimeException("Failed to get abi " + contractAddress);
+    }
+
+    NftV2Contract.NFTContractState tokenState = NftV2Contract.NFTContractState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
+    if (tokenState == null) {
+      return null;
+    }
+
+    return new NftMintResponse(tokenState, "TokenMintUn");
   }
 }
 
