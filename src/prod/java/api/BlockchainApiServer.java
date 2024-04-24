@@ -197,7 +197,7 @@ public class BlockchainApiServer {
                 if (decodedContract.isNewContract()) {
                   NftMintResponseNew tokenDetailsDetails = new NftContractDecoder().getTokenDetailsDetailsRaw(decodedContract.contractAddress().writeAsString());
                   if (tokenDetailsDetails != null) {
-                    decode.setContractType("MPC20V1");
+                    decode.setContractType("MPC721V1");
                     decode.setDecodedArguments(tokenDetailsDetails);
                   }
                 }
@@ -207,7 +207,7 @@ public class BlockchainApiServer {
                 if (decodedContract.isNewContract()) {
                   NftMintResponse tokenDetailsDetails = new NftV2ContractDecoder().getTokenDetailsDetails(decodedContract.contractAddress().writeAsString());
                   if (tokenDetailsDetails != null) {
-                    decode.setContractType("MPC20V1");
+                    decode.setContractType("MPC721V2");
                     decode.setDecodedArguments(tokenDetailsDetails);
                   }
                 }
@@ -236,7 +236,7 @@ public class BlockchainApiServer {
               case BOYC -> decode.setContractType("BOYC");
             }
           } catch (Exception ex) {
-            System.out.println(ex.toString());
+            System.out.println(ex);
           }
 
 

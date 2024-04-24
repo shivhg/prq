@@ -31,7 +31,7 @@ import db.DynamoDb;
 import static java.util.Objects.requireNonNull;
 
 public class BlockchainUtils {
-    static final String BLOCKCHAIN_NODE_ENDPOINT = "http://34.145.182.185:8080";
+    static final String BLOCKCHAIN_NODE_ENDPOINT = "http://34.150.245.156:8080";
 //  static final String BLOCKCHAIN_NODE_ENDPOINT = "https://node1.testnet.partisiablockchain.com";
 
     public static DecodedContract decodeEventPayload(String payloadStr, boolean isEvent) {

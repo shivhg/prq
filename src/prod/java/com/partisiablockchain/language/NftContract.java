@@ -15,6 +15,7 @@ import com.partisiablockchain.language.abiclient.rpc.RpcReader;
 import com.partisiablockchain.language.abiclient.state.StateBytes;
 import com.partisiablockchain.language.abiclient.state.StateReader;
 import com.partisiablockchain.language.abiclient.value.ScValue;
+import com.partisiablockchain.language.abiclient.value.ScValueAddress;
 import com.partisiablockchain.language.abiclient.value.ScValueEnum;
 import com.partisiablockchain.language.abiclient.value.ScValueOption;
 import com.partisiablockchain.language.abiclient.value.ScValueStruct;
@@ -53,6 +54,16 @@ public final class NftContract {
   @AbiGenerated
   public record NFTContractState(String name, String symbol, Map<BigInteger, BlockchainAddress> owners, Map<BigInteger, BlockchainAddress> tokenApprovals, List<OperatorApproval> operatorApprovals, String uriTemplate, Map<BigInteger, byte[]> tokenUriDetails, BlockchainAddress contractOwner) {
     private static NFTContractState fromScValue(ScValueStruct structValue) {
+      BlockchainAddress contractOwner1 = null;
+      try {
+        ScValue contractOwner3 = structValue.getFieldValue("contract_owner");
+        ScValueAddress scValueAddress = contractOwner3.addressValue();
+        SafeDataInputStream contractOwner2 = SafeDataInputStream.createFromBytes(scValueAddress.bytes());
+        contractOwner1 = BlockchainAddress.read(contractOwner2);
+      } catch (Exception ex) {
+        System.out.println("Failed to read COntract owner");
+        System.out.println(ex.fillInStackTrace());
+      }
       return new NFTContractState(
         structValue.getFieldValue("name").stringValue(),
         structValue.getFieldValue("symbol").stringValue(),
@@ -61,7 +72,7 @@ public final class NftContract {
         structValue.getFieldValue("operator_approvals").vecValue().values().stream().map(sc5 -> OperatorApproval.fromScValue(sc5.structValue())).toList(),
         structValue.getFieldValue("uri_template").stringValue(),
         structValue.getFieldValue("token_uri_details").mapValue().map().entrySet().stream().collect(Collectors.toMap(k6 -> k6.getKey().u128Value(), v7 -> v7.getValue().sizedByteArrayValue())),
-        BlockchainAddress.read(SafeDataInputStream.createFromBytes(structValue.getFieldValue("contract_owner").addressValue().bytes()))
+        contractOwner1
       );
     }
 
