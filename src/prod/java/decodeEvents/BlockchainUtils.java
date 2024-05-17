@@ -31,8 +31,8 @@ import db.DynamoDb;
 import static java.util.Objects.requireNonNull;
 
 public class BlockchainUtils {
-    static final String BLOCKCHAIN_NODE_ENDPOINT = "http://34.150.245.156:8080";
-//  static final String BLOCKCHAIN_NODE_ENDPOINT = "https://node1.testnet.partisiablockchain.com";
+//    static final String BLOCKCHAIN_NODE_ENDPOINT = "http://35.188.232.222:8080";
+  static final String BLOCKCHAIN_NODE_ENDPOINT = "http://34.48.79.25:8081";
 
     public static DecodedContract decodeEventPayload(String payloadStr, boolean isEvent) {
         var payload = Base64.getDecoder().decode(payloadStr);
@@ -356,9 +356,16 @@ public class BlockchainUtils {
       } else {
         final BlockchainClient blockchainClient =
           BlockchainClient.create(BLOCKCHAIN_NODE_ENDPOINT, 3);
-        ContractState contractState =
-          blockchainClient.getContractState(BlockchainAddress.fromString(contractAddress), BlockchainClient.StateOutput.BINARY);
-        abi = contractState.abi();
+        try {
+          abi = blockchainClient.getContractState(BlockchainAddress.fromString(contractAddress)).abi();
+        } catch (Exception ex) {
+          System.out.println("payloadStr-- " + payloadStr + " -- " + contractAddress);
+          if (!Objects.equals(ex.toString(), "jakarta.ws.rs.NotFoundException: HTTP 404 Not Found")) {
+            throw ex;
+          }
+          return null;
+        }
+
         dynamoDbClient.putContractType(contractAddress + "_ABI", Base64.getEncoder().encodeToString(abi));
       }
 
