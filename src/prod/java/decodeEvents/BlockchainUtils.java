@@ -31,8 +31,9 @@ import db.DynamoDb;
 import static java.util.Objects.requireNonNull;
 
 public class BlockchainUtils {
-//    static final String BLOCKCHAIN_NODE_ENDPOINT = "http://35.188.232.222:8080";
-  static final String BLOCKCHAIN_NODE_ENDPOINT = "http://34.48.79.25:8081";
+    static final String BLOCKCHAIN_NODE_ENDPOINT_MAINNET = "http://35.188.232.222:8080";
+    static final String BLOCKCHAIN_NODE_ENDPOINT_TESTNET = "http://35.245.85.102:8081";
+    static final String BLOCKCHAIN_NODE_ENDPOINT = BLOCKCHAIN_NODE_ENDPOINT_TESTNET;
 
     public static DecodedContract decodeEventPayload(String payloadStr, boolean isEvent) {
         var payload = Base64.getDecoder().decode(payloadStr);
@@ -321,6 +322,15 @@ public class BlockchainUtils {
         }
 
         return bal;
+    }
+
+    public static ContractState getGetContractstate(String contractAddress) {
+        final BlockchainClient blockchainClient =
+          BlockchainClient.create(BLOCKCHAIN_NODE_ENDPOINT, 3);
+
+        ContractState contractState =
+          blockchainClient.getContractState(BlockchainAddress.fromString(contractAddress), BlockchainClient.StateOutput.BINARY);
+        return contractState;
     }
 
     public static ScValueStruct gotTokenV1BalanceAll(String contractAddress) {

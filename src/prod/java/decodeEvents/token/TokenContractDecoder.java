@@ -6,9 +6,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import com.partisiablockchain.dto.ContractState;
 import com.partisiablockchain.language.TokenContract;
 import com.partisiablockchain.language.TokenV2;
 import com.partisiablockchain.language.abiclient.state.StateBytes;
+import com.secata.tools.coverage.ExceptionConverter;
 import decodeEvents.BlockchainUtils;
 import decodeEvents.DecodedTransactions;
 import decodeEvents.TokenSingleTransferResponse;
@@ -65,12 +67,13 @@ public class TokenContractDecoder {
   }
 
   public TokenMintResponse getTokenDetailsDetails(String contractAddress) {
+    ContractState cs = BlockchainUtils.getGetContractstate(contractAddress);
     var contractDetails = BlockchainUtils.getAbi(contractAddress);
     if (contractDetails.abi() == null || Objects.equals(contractDetails.abi(), "")) {
       throw new RuntimeException("Failed to get abi " + contractAddress);
     }
 
-    TokenContract.TokenState tokenState = TokenContract.TokenState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
+    TokenContract.TokenState tokenState = TokenContract.TokenState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())), cs);
     if (tokenState == null) {
       return null;
     }
@@ -79,12 +82,13 @@ public class TokenContractDecoder {
   }
 
   public TokenMintResponseV2 getTokenDetailsDetailsV2(String contractAddress) {
+    ContractState cs = BlockchainUtils.getGetContractstate(contractAddress);
     var contractDetails = BlockchainUtils.getAbi(contractAddress);
     if (contractDetails.abi() == null || Objects.equals(contractDetails.abi(), "")) {
       throw new RuntimeException("Failed to get abi " + contractAddress);
     }
 
-    TokenV2.TokenState tokenState = TokenV2.TokenState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
+    TokenV2.TokenState tokenState = TokenV2.TokenState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())), cs);
     if (tokenState == null) {
       return null;
     }

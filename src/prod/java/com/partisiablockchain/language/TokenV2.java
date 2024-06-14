@@ -2,35 +2,23 @@
 package com.partisiablockchain.language;
 
 import com.partisiablockchain.BlockchainAddress;
-import com.partisiablockchain.crypto.BlockchainPublicKey;
-import com.partisiablockchain.crypto.BlsPublicKey;
-import com.partisiablockchain.crypto.BlsSignature;
-import com.partisiablockchain.crypto.Hash;
-import com.partisiablockchain.crypto.Signature;
-import com.partisiablockchain.language.abiclient.BigEndianReader;
+import com.partisiablockchain.dto.ContractState;
 import com.partisiablockchain.language.abiclient.builder.AbstractBuilder;
-import com.partisiablockchain.language.abiclient.builder.StructProducer;
 import com.partisiablockchain.language.abiclient.rpc.FnRpcBuilder;
 import com.partisiablockchain.language.abiclient.rpc.RpcReader;
 import com.partisiablockchain.language.abiclient.state.StateBytes;
 import com.partisiablockchain.language.abiclient.state.StateReader;
-import com.partisiablockchain.language.abiclient.value.ScValue;
-import com.partisiablockchain.language.abiclient.value.ScValueEnum;
-import com.partisiablockchain.language.abiclient.value.ScValueOption;
 import com.partisiablockchain.language.abiclient.value.ScValueStruct;
 import com.partisiablockchain.language.abicodegen.AbiGenerated;
 import com.partisiablockchain.language.abimodel.model.FileAbi;
 import com.partisiablockchain.language.abimodel.model.FnKind;
-import com.partisiablockchain.language.abimodel.model.NamedTypeRef;
 import com.partisiablockchain.language.abimodel.parser.AbiParser;
-import com.secata.stream.BigEndianByteOutput;
 import com.secata.stream.SafeDataInputStream;
 import com.secata.stream.SafeDataOutputStream;
 import java.math.BigInteger;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @AbiGenerated
 public final class TokenV2 {
@@ -90,8 +78,8 @@ public final class TokenV2 {
     }
 
 
-    public static TokenState deserialize(StateBytes state) {
-      var structValue = new StateReader(state.state(), fileAbi.contract(), state.avlTrees()).readState();
+    public static TokenState deserialize(StateBytes state, ContractState cs) {
+      var structValue = new StateReader(state.state(), new AbiParser(cs.abi()).parseAbi().contract(), state.avlTrees()).readState();
       return TokenState.fromScValue(structValue);
     }
 

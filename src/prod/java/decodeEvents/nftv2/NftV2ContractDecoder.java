@@ -4,6 +4,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Objects;
 
+import com.partisiablockchain.dto.ContractState;
 import com.partisiablockchain.language.NftV2Contract;
 import com.partisiablockchain.language.abiclient.state.StateBytes;
 import decodeEvents.BlockchainUtils;
@@ -61,11 +62,13 @@ public class NftV2ContractDecoder {
 
   public NftMintResponse getTokenDetailsDetails(String contractAddress) {
     var contractDetails = BlockchainUtils.getAbi(contractAddress);
+    ContractState cs = BlockchainUtils.getGetContractstate(contractAddress);
+
     if (contractDetails.abi() == null || Objects.equals(contractDetails.abi(), "")) {
       throw new RuntimeException("Failed to get abi " + contractAddress);
     }
 
-    NftV2Contract.NFTContractState tokenState = NftV2Contract.NFTContractState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())));
+    NftV2Contract.NFTContractState tokenState = NftV2Contract.NFTContractState.deserialize(new StateBytes(Base64.getDecoder().decode(contractDetails.state())), cs);
     if (tokenState == null) {
       return null;
     }
