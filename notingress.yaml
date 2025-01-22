@@ -1,0 +1,64 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    ingress.gcp.kubernetes.io/pre-shared-cert: mcrt-d0606c31-7367-46e4-8d12-ea3de3d50e83
+    ingress.kubernetes.io/backends: '{"k8s1-9c2f7b52-kube-system-default-http-backend-80-9cc0a088":"HEALTHY","k8s1-9c2f7b52-prod-notification-service-8080-fdb00ffe":"HEALTHY","k8s1-9c2f7b52-prod-testnet-notifications-service-8080-014c2b66":"HEALTHY"}'
+    ingress.kubernetes.io/forwarding-rule: k8s2-fr-s0btcpzu-prod-notifications-gce-8cm42q2h
+    ingress.kubernetes.io/https-forwarding-rule: k8s2-fs-s0btcpzu-prod-notifications-gce-8cm42q2h
+    ingress.kubernetes.io/https-target-proxy: k8s2-ts-s0btcpzu-prod-notifications-gce-8cm42q2h
+    ingress.kubernetes.io/ssl-cert: mcrt-d0606c31-7367-46e4-8d12-ea3de3d50e83
+    ingress.kubernetes.io/static-ip: k8s2-fr-s0btcpzu-prod-notifications-gce-8cm42q2h
+    ingress.kubernetes.io/target-proxy: k8s2-tp-s0btcpzu-prod-notifications-gce-8cm42q2h
+    ingress.kubernetes.io/url-map: k8s2-um-s0btcpzu-prod-notifications-gce-8cm42q2h
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"kubernetes.io/ingressClassName":"gce","networking.gke.io/managed-certificates":"notifications-cert"},"labels":{"app":"notifications"},"name":"notifications-gce","namespace":"prod"},"spec":{"rules":[{"host":"notify.unmarshal.com","http":{"paths":[{"backend":{"service":{"name":"notification-service","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}},{"host":"testnet-notify.unmarshal.com","http":{"paths":[{"backend":{"service":{"name":"testnet-notifications-service","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}]}}
+    kubernetes.io/ingressClassName: gce
+    networking.gke.io/managed-certificates: notifications-cert
+  creationTimestamp: "2025-01-07T10:47:45Z"
+  finalizers:
+  - networking.gke.io/ingress-finalizer-V2
+  generation: 1
+  labels:
+    app: notifications
+  name: notifications-gce
+  namespace: prod
+  resourceVersion: "35657402"
+  uid: 7ffa33b9-b60e-4995-b978-e7401e37049b
+spec:
+  rules:
+  - host: notify.unmarshal.com
+    http:
+      paths:
+      - backend:
+          service:
+            name: notification-service
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: testnet-notify.unmarshal.com
+    http:
+      paths:
+      - backend:
+          service:
+            name: testnet-notifications-service
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: partisia-contract-decoder.prd.unmarshal.com
+    http:
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: partisia-contract-decoder-service
+              port:
+                number: 7000
+
+status:
+  loadBalancer:
+    ingress:
+    - ip: 34.8.14.182

@@ -1,19 +1,41 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: partisia-contract-decoder-ingress-alb
-  annotations:
-    kubernetes.io/ingressClassName: gce
+  name: unmarshal-api-service-alb
   namespace: prod
+  labels:
+    app: unmarshal-api-services
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.allow-http: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    acme.cert-manager.io/http01-edit-in-place: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    kubernetes.io/ingress.force-ssl-redirect: "false"
 spec:
   rules:
-    - host: partisia-contract-decoder.prd.unmarshal.com
+    - host: api.unmarshal.com
       http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /*
+            pathType: ImplementationSpecific
             backend:
               service:
-                name: partisia-contract-decoder-service
+                name: unmarshal-api-service
                 port:
-                  number: 7000
+                  number: 8080
+    - host: api.uprd.unmarshal.com
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: unmarshal-api-service
+                port:
+                  number: 8080
+  tls:
+    - hosts:
+        - api.unmarshal.com
+        - api.uprd.unmarshal.com
+      secretName: unmarshal-api-prod-tls-new

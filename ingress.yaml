@@ -1,19 +1,41 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: partisia-contract-decoder-prod-prod-ingress-alb
+  name: test-https
   annotations:
-    kubernetes.io/ingressClassName: gce
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.allow-http: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    acme.cert-manager.io/http01-edit-in-place: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    kubernetes.io/ingress.force-ssl-redirect: "false"
   namespace: prod
 spec:
   rules:
-    - host: partisia-contract-decoder-prod.prd.unmarshal.com
+    - host: partisia-contract-decoder-temp.uprd.unmarshal.com
       http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: partisia-contract-decoder-service
+                port:
+                  number: 7000
+    - host: partisia-contract-decoder-prod-temp.uprd.unmarshal.com
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: partisia-contract-decoder-prod-service
                 port:
                   number: 7000
+  tls:
+    - hosts:
+        - partisia-contract-decoder-temp.uprd.unmarshal.com
+        - partisia-contract-decoder-prod-temp.uprd.unmarshal.com
+      secretName: partisia-contract-decoder-tls
+
+

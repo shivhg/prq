@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
         - name: partisia-contract-decoder
-          image: us-east4-docker.pkg.dev/orbital-concord-298917/eucrypt/partisia-contract-decoder:latest
+          image: us-east4-docker.pkg.dev/oddz-indexer/eucrypt/partisia-contract-decoder:latest
           ports:
             - containerPort: 7000
