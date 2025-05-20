@@ -31,9 +31,9 @@ import db.DynamoDb;
 import static java.util.Objects.requireNonNull;
 
 public class BlockchainUtils {
-    static final String BLOCKCHAIN_NODE_ENDPOINT_MAINNET = "http://35.188.232.222:8080";
-    static final String BLOCKCHAIN_NODE_ENDPOINT_TESTNET = "http://35.245.85.102:8081";
-    static final String BLOCKCHAIN_NODE_ENDPOINT = BLOCKCHAIN_NODE_ENDPOINT_TESTNET;
+    static final String BLOCKCHAIN_NODE_ENDPOINT_MAINNET = "http://pbc-reader-mainnet-node.unmarshal.com:8080";
+//    static final String BLOCKCHAIN_NODE_ENDPOINT_TESTNET = "http://pbc-reader-testnet-node.unmarshal.com:8080";
+    static final String BLOCKCHAIN_NODE_ENDPOINT = BLOCKCHAIN_NODE_ENDPOINT_MAINNET;
 
     public static DecodedContract decodeEventPayload(String payloadStr, boolean isEvent) {
         var payload = Base64.getDecoder().decode(payloadStr);
