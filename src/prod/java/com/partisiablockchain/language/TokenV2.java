@@ -4,14 +4,14 @@ package com.partisiablockchain.language;
 import com.partisiablockchain.BlockchainAddress;
 import com.partisiablockchain.dto.ContractState;
 import com.partisiablockchain.language.abiclient.builder.AbstractBuilder;
-import com.partisiablockchain.language.abiclient.rpc.FnRpcBuilder;
+import com.partisiablockchain.language.abiclient.rpc.RpcBuilder;
 import com.partisiablockchain.language.abiclient.rpc.RpcReader;
 import com.partisiablockchain.language.abiclient.state.StateBytes;
 import com.partisiablockchain.language.abiclient.state.StateReader;
 import com.partisiablockchain.language.abiclient.value.ScValueStruct;
-import com.partisiablockchain.language.abicodegen.AbiGenerated;
+import com.partisiablockchain.language.codegenlib.AbiGenerated;
 import com.partisiablockchain.language.abimodel.model.FileAbi;
-import com.partisiablockchain.language.abimodel.model.FnKind;
+import com.partisiablockchain.language.abimodel.model.TransactionKind;
 import com.partisiablockchain.language.abimodel.parser.AbiParser;
 import com.secata.stream.SafeDataInputStream;
 import com.secata.stream.SafeDataOutputStream;
@@ -79,7 +79,7 @@ public final class TokenV2 {
 
 
     public static TokenState deserialize(StateBytes state, ContractState cs) {
-      var structValue = new StateReader(state.state(), new AbiParser(cs.abi()).parseAbi().contract(), state.avlTrees()).readState();
+      var structValue = StateReader.create(state.state(), new AbiParser(cs.abi()).parseAbi().contract(), state.avlTrees()).readState();
       return TokenState.fromScValue(structValue);
     }
 
@@ -118,7 +118,7 @@ public final class TokenV2 {
   @AbiGenerated
   public record InitializeRpc(String name, String symbol, byte decimals, BigInteger totalSupply) {
     public static InitializeRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Init).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Init).readRpc();
       return new InitializeRpc(
         fnValue.get(0).stringValue(),
         fnValue.get(1).stringValue(),
@@ -130,7 +130,7 @@ public final class TokenV2 {
   }
 
   public static byte[] initialize(String name, String symbol, byte decimals, BigInteger totalSupply) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("initialize", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "initialize");
     fnBuilder.addString(name);
     fnBuilder.addString(symbol);
     fnBuilder.addU8(decimals);
@@ -141,7 +141,7 @@ public final class TokenV2 {
   @AbiGenerated
   public record TransferRpc(BlockchainAddress to, BigInteger amount) {
     public static TransferRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new TransferRpc(
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(0).addressValue().bytes())),
         fnValue.get(1).u128Value()
@@ -151,7 +151,7 @@ public final class TokenV2 {
   }
 
   public static byte[] transfer(BlockchainAddress to, BigInteger amount) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("transfer", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "transfer");
     fnBuilder.addAddress(SafeDataOutputStream.serialize(to::write));
     fnBuilder.addU128(amount);
     return fnBuilder.getBytes();
@@ -160,7 +160,7 @@ public final class TokenV2 {
   @AbiGenerated
   public record BulkTransferRpc(List<Transfer> transfers) {
     public static BulkTransferRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new BulkTransferRpc(
         fnValue.get(0).vecValue().values().stream().map(sc5 -> Transfer.fromScValue(sc5.structValue())).toList()
       );
@@ -169,7 +169,7 @@ public final class TokenV2 {
   }
 
   public static byte[] bulkTransfer(List<Transfer> transfers) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("bulk_transfer", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "bulk_transfer");
     var vecBuilder6 = fnBuilder.addVec();
     for (var vecEntry7 : transfers) {
             vecEntry7.buildRpc(vecBuilder6);
@@ -180,7 +180,7 @@ public final class TokenV2 {
   @AbiGenerated
   public record TransferFromRpc(BlockchainAddress from, BlockchainAddress to, BigInteger amount) {
     public static TransferFromRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new TransferFromRpc(
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(0).addressValue().bytes())),
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(1).addressValue().bytes())),
@@ -191,7 +191,7 @@ public final class TokenV2 {
   }
 
   public static byte[] transferFrom(BlockchainAddress from, BlockchainAddress to, BigInteger amount) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("transfer_from", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "transfer_from");
     fnBuilder.addAddress(SafeDataOutputStream.serialize(from::write));
     fnBuilder.addAddress(SafeDataOutputStream.serialize(to::write));
     fnBuilder.addU128(amount);
@@ -201,7 +201,7 @@ public final class TokenV2 {
   @AbiGenerated
   public record BulkTransferFromRpc(BlockchainAddress from, List<Transfer> transfers) {
     public static BulkTransferFromRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new BulkTransferFromRpc(
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(0).addressValue().bytes())),
         fnValue.get(1).vecValue().values().stream().map(sc8 -> Transfer.fromScValue(sc8.structValue())).toList()
@@ -211,7 +211,7 @@ public final class TokenV2 {
   }
 
   public static byte[] bulkTransferFrom(BlockchainAddress from, List<Transfer> transfers) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("bulk_transfer_from", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "bulk_transfer_from");
     fnBuilder.addAddress(SafeDataOutputStream.serialize(from::write));
     var vecBuilder9 = fnBuilder.addVec();
     for (var vecEntry10 : transfers) {
@@ -223,7 +223,7 @@ public final class TokenV2 {
   @AbiGenerated
   public record ApproveRpc(BlockchainAddress spender, BigInteger amount) {
     public static ApproveRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new ApproveRpc(
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(0).addressValue().bytes())),
         fnValue.get(1).u128Value()
@@ -233,7 +233,7 @@ public final class TokenV2 {
   }
 
   public static byte[] approve(BlockchainAddress spender, BigInteger amount) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("approve", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "approve");
     fnBuilder.addAddress(SafeDataOutputStream.serialize(spender::write));
     fnBuilder.addU128(amount);
     return fnBuilder.getBytes();
@@ -242,7 +242,7 @@ public final class TokenV2 {
   @AbiGenerated
   public record ApproveRelativeRpc(BlockchainAddress spender, BigInteger delta) {
     public static ApproveRelativeRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new ApproveRelativeRpc(
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(0).addressValue().bytes())),
         fnValue.get(1).i128Value()
@@ -252,7 +252,7 @@ public final class TokenV2 {
   }
 
   public static byte[] approveRelative(BlockchainAddress spender, BigInteger delta) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("approve_relative", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "approve_relative");
     fnBuilder.addAddress(SafeDataOutputStream.serialize(spender::write));
     fnBuilder.addI128(delta);
     return fnBuilder.getBytes();

@@ -8,18 +8,18 @@ import com.partisiablockchain.language.abimodel.model.ArgumentAbi;
 import com.partisiablockchain.language.abimodel.model.ContractAbi;
 import com.partisiablockchain.language.abimodel.model.FieldAbi;
 import com.partisiablockchain.language.abimodel.model.FileAbi;
-import com.partisiablockchain.language.abimodel.model.FnAbi;
+import com.partisiablockchain.language.abimodel.model.ContractInvocation;
 import com.partisiablockchain.language.abimodel.parser.AbiParser;
 import db.DynamoDb;
 
 public class IdentifyContractType {
-    public boolean isValidNFTContract(List<FnAbi> functions, String version) {
+    public boolean isValidNFTContract(List<ContractInvocation> functions, String version) {
         boolean hasTransferFrom = false;
         boolean hasApprove = false;
         boolean hasMint = false;
         boolean hasSetApprovalForAll = false;
 
-        for (FnAbi function : functions) {
+        for (ContractInvocation function : functions) {
             if (function.name().equals("transfer_from") && matchesArguments(function.arguments(), "Address", "Address", "u128")) {
                 hasTransferFrom = true;
             }
@@ -56,9 +56,9 @@ public class IdentifyContractType {
         boolean hasTransfer = false;
         boolean hasTransferFrom = false;
         boolean hasApprove = false;
-        List<FnAbi> functions = contractAbi.functions();
+        List<ContractInvocation> functions = contractAbi.contractInvocations();
 
-        for (FnAbi function : functions) {
+        for (ContractInvocation function : functions) {
             // Checking 'transfer' function
             if (function.name().equals("transfer") && matchesArguments(function.arguments(), "Address", "u128")) {
                 hasTransfer = true;
@@ -78,7 +78,18 @@ public class IdentifyContractType {
         boolean mpc20 = hasTransfer && hasTransferFrom && hasApprove;
         if (mpc20) {
             FieldAbi bal = contractAbi.getStateStruct().getFieldByName("balances");
+
+            // For liquid staking contracts, balances might be nested inside liquid_token_state
+            // Accept contracts with MPC20 functions even if balances field structure is different
             if (bal == null) {
+                // Check if this is a liquid staking contract with nested token state
+                FieldAbi liquidTokenState = contractAbi.getStateStruct().getFieldByName("liquid_token_state");
+                if (liquidTokenState != null) {
+                    // Assume it's a TokenV2 if it has the MPC20 interface and liquid_token_state field
+                    if (Objects.equals(version, "V2")) {
+                        return true;
+                    }
+                }
                 return false;
             }
             String balances = bal.type().getClass().toString();
@@ -120,13 +131,14 @@ public class IdentifyContractType {
 
 
         String contractTypeStr = dynamoDb.getContractType(contractAddress);
-        if (contractTypeStr != null && !contractTypeStr.isEmpty()) {
+        // Re-evaluate contracts cached as NonTargeted to check if they match new logic (e.g., liquid staking tokens)
+        if (contractTypeStr != null && !contractTypeStr.isEmpty() && !contractTypeStr.equals("NonTargeted")) {
             return ContractType.valueOf(contractTypeStr);
         }
 
         FileAbi fileAbi;
         Boolean newContract = decodedContract.isNewContract();
-        if (newContract) {
+        if (newContract && decodedContract.payload() != null && !decodedContract.payload().isEmpty()) {
             fileAbi = new AbiParser(Base64.getDecoder().decode(decodedContract.payload())).parseAbi();
         } else {
             String abi = BlockchainUtils.getAbi(contractAddress).abi();
@@ -143,9 +155,9 @@ public class IdentifyContractType {
             contractType = ContractType.TokenV1;
         } else if (isValidMPC20Token(fileAbi.contract(), "V2")) {
             contractType = ContractType.TokenV2;
-        } else if (isValidNFTContract(fileAbi.contract().functions(), "V1")) {
+        } else if (isValidNFTContract(fileAbi.contract().contractInvocations(), "V1")) {
             contractType = ContractType.NftV1;
-        } else if (isValidNFTContract(fileAbi.contract().functions(), "V2")) {
+        } else if (isValidNFTContract(fileAbi.contract().contractInvocations(), "V2")) {
             contractType = ContractType.NftV2;
         }
 

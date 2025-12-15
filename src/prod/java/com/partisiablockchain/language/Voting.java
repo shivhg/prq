@@ -10,7 +10,7 @@ import com.partisiablockchain.crypto.Signature;
 import com.partisiablockchain.language.abiclient.BigEndianReader;
 import com.partisiablockchain.language.abiclient.builder.AbstractBuilder;
 import com.partisiablockchain.language.abiclient.builder.StructProducer;
-import com.partisiablockchain.language.abiclient.rpc.FnRpcBuilder;
+import com.partisiablockchain.language.abiclient.rpc.RpcBuilder;
 import com.partisiablockchain.language.abiclient.rpc.RpcReader;
 import com.partisiablockchain.language.abiclient.state.StateBytes;
 import com.partisiablockchain.language.abiclient.state.StateReader;
@@ -18,9 +18,9 @@ import com.partisiablockchain.language.abiclient.value.ScValue;
 import com.partisiablockchain.language.abiclient.value.ScValueEnum;
 import com.partisiablockchain.language.abiclient.value.ScValueOption;
 import com.partisiablockchain.language.abiclient.value.ScValueStruct;
-import com.partisiablockchain.language.abicodegen.AbiGenerated;
+import com.partisiablockchain.language.codegenlib.AbiGenerated;
 import com.partisiablockchain.language.abimodel.model.FileAbi;
-import com.partisiablockchain.language.abimodel.model.FnKind;
+import com.partisiablockchain.language.abimodel.model.TransactionKind;
 import com.partisiablockchain.language.abimodel.model.NamedTypeRef;
 import com.partisiablockchain.language.abimodel.parser.AbiParser;
 import com.secata.stream.BigEndianByteOutput;
@@ -52,7 +52,7 @@ public final class Voting {
     }
 
     public static VoteState deserialize(StateBytes state) {
-      var structValue = new StateReader(state.state(), fileAbi.contract(), state.avlTrees()).readState();
+      var structValue = StateReader.create(state.state(), fileAbi.contract(), state.avlTrees()).readState();
       return VoteState.fromScValue(structValue);
     }
 
@@ -63,8 +63,8 @@ public final class Voting {
     private static Signature fromScValue(ScValueStruct structValue) {
       return new Signature(
         structValue.getFieldValue("recovery_id").u8Value(),
-        structValue.getFieldValue("value_r").sizedByteArrayValue(),
-        structValue.getFieldValue("value_s").sizedByteArrayValue()
+        structValue.getFieldValue("value_r").vecU8Value(),
+        structValue.getFieldValue("value_s").vecU8Value()
       );
     }
 
@@ -73,7 +73,7 @@ public final class Voting {
   @AbiGenerated
   public record InitializeRpc(long proposalId, List<BlockchainAddress> voters, long deadlineUtcMillis) {
     public static InitializeRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Init).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Init).readRpc();
       return new InitializeRpc(
         fnValue.get(0).u64Value(),
         fnValue.get(1).vecValue().values().stream().map(sc5 -> BlockchainAddress.read(SafeDataInputStream.createFromBytes(sc5.addressValue().bytes()))).toList(),
@@ -84,7 +84,7 @@ public final class Voting {
   }
 
   public static byte[] initialize(long proposalId, List<BlockchainAddress> voters, long deadlineUtcMillis) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("initialize", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "initialize");
     fnBuilder.addU64(proposalId);
     var vecBuilder6 = fnBuilder.addVec();
     for (var vecEntry7 : voters) {
@@ -97,7 +97,7 @@ public final class Voting {
   @AbiGenerated
   public record VoteRpc(boolean vote) {
     public static VoteRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new VoteRpc(
         fnValue.get(0).boolValue()
       );
@@ -106,7 +106,7 @@ public final class Voting {
   }
 
   public static byte[] vote(boolean vote) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("vote", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "vote");
     fnBuilder.addBool(vote);
     return fnBuilder.getBytes();
   }
@@ -114,7 +114,7 @@ public final class Voting {
   @AbiGenerated
   public record CountRpc() {
     public static CountRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new CountRpc(
       );
     }
@@ -122,7 +122,7 @@ public final class Voting {
   }
 
   public static byte[] count() {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("count", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "count");
     return fnBuilder.getBytes();
   }
 

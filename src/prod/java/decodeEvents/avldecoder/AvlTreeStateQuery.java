@@ -10,6 +10,7 @@ import com.partisiablockchain.BlockchainAddress;
 import com.partisiablockchain.client.BlockchainClient;
 import com.partisiablockchain.language.abiclient.state.StateReader;
 import com.partisiablockchain.language.abimodel.model.TypeSpec;
+import com.partisiablockchain.language.abimodel.model.ContractAbi;
 import com.secata.stream.SafeDataInputStream;
 import com.secata.stream.SafeDataOutputStream;
 
@@ -73,7 +74,7 @@ public final class AvlTreeStateQuery {
       blockchainClient
         .getContractStateAvlValue(CONTRACT_ADDRESS, balancesTreeId, keyBytes)
         .data();
-    return new StateReader(valueBytes, null).readSimpleType(TypeSpec.TypeIndex.u128).u128Value();
+    return StateReader.create(valueBytes, null, null).readSimpleType(TypeSpec.TypeIndex.u128).u128Value();
   }
 
   /**
@@ -98,7 +99,7 @@ public final class AvlTreeStateQuery {
         });
     byte[] valueBytes =
       blockchainClient.getContractStateAvlValue(CONTRACT_ADDRESS, allowedTreeId, keyBytes).data();
-    return new StateReader(valueBytes, null).readSimpleType(TypeSpec.TypeIndex.u128).u128Value();
+    return StateReader.create(valueBytes, null, null).readSimpleType(TypeSpec.TypeIndex.u128).u128Value();
   }
 
   /**
@@ -122,7 +123,7 @@ public final class AvlTreeStateQuery {
         entry ->
           Map.entry(
             SafeDataInputStream.readFully(entry.getKey(), BlockchainAddress::read),
-            new StateReader(entry.getValue(), null)
+            StateReader.create(entry.getValue(), null, null)
               .readSimpleType(TypeSpec.TypeIndex.u128)
               .u128Value()))
       .toList();

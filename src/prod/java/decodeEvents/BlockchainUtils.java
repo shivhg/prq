@@ -16,7 +16,7 @@ import com.partisiablockchain.dto.ContractState;
 import com.partisiablockchain.language.TransactionAndEventDeserializationGenerated;
 import com.partisiablockchain.language.abiclient.rpc.RpcReadException;
 import com.partisiablockchain.language.abiclient.rpc.RpcReader;
-import com.partisiablockchain.language.abiclient.rpc.RpcValueFn;
+import com.partisiablockchain.language.abiclient.rpc.RpcValue;
 import com.partisiablockchain.language.abiclient.state.StateReader;
 import com.partisiablockchain.language.abiclient.value.JsonRpcConverter;
 import com.partisiablockchain.language.abiclient.value.ScValue;
@@ -31,9 +31,10 @@ import db.DynamoDb;
 import static java.util.Objects.requireNonNull;
 
 public class BlockchainUtils {
-    static final String BLOCKCHAIN_NODE_ENDPOINT_MAINNET = "http://pbc-reader-mainnet-node.unmarshal.com:8080";
-//    static final String BLOCKCHAIN_NODE_ENDPOINT_TESTNET = "http://pbc-reader-testnet-node.unmarshal.com:8080";
-    static final String BLOCKCHAIN_NODE_ENDPOINT = BLOCKCHAIN_NODE_ENDPOINT_MAINNET;
+//    static final String BLOCKCHAIN_NODE_ENDPOINT_MAINNET = "http://pbc-reader-service.prod.svc.cluster.local:8080";
+//    static final String BLOCKCHAIN_NODE_ENDPOINT_TESTNET = "http://164.52.222.76:8080";
+    static final String BLOCKCHAIN_NODE_ENDPOINT_TESTNET = System.getenv().getOrDefault("BLOCKCHAIN_NODE_ENDPOINT_TESTNET", "http://164.52.222.76:8080");
+    static final String BLOCKCHAIN_NODE_ENDPOINT = BLOCKCHAIN_NODE_ENDPOINT_TESTNET;
 
     public static DecodedContract decodeEventPayload(String payloadStr, boolean isEvent) {
         var payload = Base64.getDecoder().decode(payloadStr);
@@ -188,20 +189,26 @@ public class BlockchainUtils {
 
     public static List<Map.Entry<BlockchainAddress, BigInteger>> readTenBalances(
             BlockchainClient blockchainClient, int balancesTreeId, BlockchainAddress start, BlockchainAddress contractAddress) {
-        byte[] startBytes = start == null ? null : SafeDataOutputStream.serialize(start::write);
-        List<Map.Entry<byte[], byte[]>> nextN =
-                blockchainClient.getContractStateAvlNextN(contractAddress, balancesTreeId, startBytes, 100);
+        try {
+            byte[] startBytes = start == null ? null : SafeDataOutputStream.serialize(start::write);
+            List<Map.Entry<byte[], byte[]>> nextN =
+                    blockchainClient.getContractStateAvlNextN(contractAddress, balancesTreeId, startBytes, 100);
 
 
-        return nextN.stream()
-                .map(
-                        entry ->
-                                Map.entry(
-                                        SafeDataInputStream.readFully(entry.getKey(), BlockchainAddress::read),
-                                        new StateReader(entry.getValue(), null)
-                                                .readSimpleType(TypeSpec.TypeIndex.u128)
-                                                .u128Value()))
-                .toList();
+            return nextN.stream()
+                    .map(
+                            entry ->
+                                    Map.entry(
+                                            SafeDataInputStream.readFully(entry.getKey(), BlockchainAddress::read),
+                                            StateReader.create(entry.getValue(), null, null)
+                                                    .readSimpleType(TypeSpec.TypeIndex.u128)
+                                                    .u128Value()))
+                    .toList();
+        } catch (Exception e) {
+            System.err.println("Failed to read balances (Jersey deserialization issue): " + e.getMessage());
+            // Return empty list as fallback - contract identification still works
+            return List.of();
+        }
     }
 
     private static Map<String, BigInteger> getBalances(String NodeEndpoint, BlockchainAddress contractAddress) {
@@ -312,7 +319,7 @@ public class BlockchainUtils {
 
 
         ScValueStruct scValueStruct =
-                new StateReader(stateBytes, new AbiParser(contractState.abi()).parseAbi().contract())
+                StateReader.create(stateBytes, new AbiParser(contractState.abi()).parseAbi().contract())
                         .readState();
         LinkedHashMap<ScValue, ScValue> balancesTreeId = scValueStruct.getFieldValue("balances").mapValue().map();
 
@@ -345,7 +352,7 @@ public class BlockchainUtils {
         byte[] abi = contractState.abi();
         AbiParser abiParser = new AbiParser(abi);
         FileAbi fileAbi = abiParser.parseAbi();
-        StateReader stateReader = new StateReader(stateBytes, fileAbi.contract());
+        StateReader stateReader = StateReader.create(stateBytes, fileAbi.contract());
         ScValueStruct state = stateReader.readState();
         System.out.println(state.getFieldValue("name"));
         System.out.println(state.getFieldValue("decimals").u32Value());
@@ -383,9 +390,9 @@ public class BlockchainUtils {
       FileAbi fileAbi = new AbiParser(abi).parseAbi();
       var txPayload = decodeEventPayloadByte(payloadStr);
 
-      RpcValueFn rpcFn = null;
+      RpcValue rpcValue = null;
       try {
-        rpcFn = new RpcReader(txPayload, fileAbi, FnKind.Action).readRpc();
+        rpcValue = RpcReader.create(txPayload, fileAbi, TransactionKind.Action).readRpc();
       } catch (RpcReadException ex) {
         System.out.println("Failed to decoded for " + txPayload + " contract " + contractAddress);
         return null;
@@ -394,10 +401,10 @@ public class BlockchainUtils {
           return null;
       }
 
-      String name = rpcFn.fnAbi().name();
+      String name = rpcValue.contractInvocation().name();
 //        if (Objects.equals(name, "transfer")) {
-//            BlockchainAddress x = SafeDataInputStream.readFully(rpcFn.arguments().get(0).addressValue().bytes(), BlockchainAddress::read);
-//            BigInteger x1 = rpcFn.arguments().get(1).u128Value();
+//            BlockchainAddress x = SafeDataInputStream.readFully(rpcValue.arguments().get(0).addressValue().bytes(), BlockchainAddress::read);
+//            BigInteger x1 = rpcValue.arguments().get(1).u128Value();
 //            TokenSingleTransferResponse tokenSingleTransferResponse = new TokenSingleTransferResponse(x.writeAsString(), x1, s);
 //
 //            return tokenSingleTransferResponse;
@@ -405,7 +412,7 @@ public class BlockchainUtils {
 
 
       ObjectMapper objectMapper = new ObjectMapper();
-      JsonNode values = JsonRpcConverter.toJson(rpcFn);
+      JsonNode values = JsonRpcConverter.toJson(rpcValue);
       String jsonString = null;
       try {
         jsonString = objectMapper.writeValueAsString(values);
@@ -428,7 +435,7 @@ public class BlockchainUtils {
 
 
         ScValueStruct scValueStruct =
-                new StateReader(stateBytes, new AbiParser(contractState.abi()).parseAbi().contract())
+                StateReader.create(stateBytes, new AbiParser(contractState.abi()).parseAbi().contract())
                         .readState();
         LinkedHashMap<ScValue, ScValue> balancesTreeId = scValueStruct.getFieldValue("owners").mapValue().map();
 

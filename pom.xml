@@ -32,7 +32,7 @@
   <parent>
     <groupId>com.partisiablockchain</groupId>
     <artifactId>pom</artifactId>
-    <version>4.53.0</version>
+    <version>4.142.0</version>
   </parent>
 
   <dependencies>
@@ -44,19 +44,19 @@
     <dependency>
       <groupId>com.partisiablockchain.core</groupId>
       <artifactId>client</artifactId>
-      <version>4.67.0</version>
+      <version>6.11.0</version>
     </dependency>
     <dependency>
       <groupId>com.partisiablockchain.language</groupId>
       <artifactId>abi-client</artifactId>
-      <version>4.99.0</version>
-      <scope>test</scope>
+      <version>6.24.0</version>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>com.partisiablockchain.language</groupId>
       <artifactId>abi-codegen</artifactId>
-      <version>4.99.0</version>
-      <scope>test</scope>
+      <version>6.24.0</version>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>io.javalin</groupId>
@@ -108,15 +108,20 @@
     </dependency>
     <dependency>
       <groupId>com.partisiablockchain.language</groupId>
-      <artifactId>abi-client</artifactId>
-      <version>4.99.0</version>
+      <artifactId>codegen-lib</artifactId>
+      <version>6.24.0</version>
       <scope>compile</scope>
     </dependency>
+    <!-- Jersey JSON providers for proper deserialization -->
     <dependency>
-      <groupId>com.partisiablockchain.language</groupId>
-      <artifactId>abi-codegen</artifactId>
-      <version>4.99.0</version>
-      <scope>compile</scope>
+      <groupId>org.glassfish.jersey.media</groupId>
+      <artifactId>jersey-media-json-jackson</artifactId>
+      <version>3.1.11</version>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.jersey.inject</groupId>
+      <artifactId>jersey-hk2</artifactId>
+      <version>3.1.11</version>
     </dependency>
     <dependency>
       <groupId>junit</groupId>
@@ -135,24 +140,33 @@
     <sourceDirectory>src/prod/java</sourceDirectory>
     <plugins>
       <plugin>
-        <artifactId>maven-assembly-plugin</artifactId>
-        <configuration>
-          <archive>
-            <manifest>
-              <mainClass>api.BlockchainApiServer</mainClass>
-            </manifest>
-          </archive>
-          <descriptorRefs>
-            <descriptorRef>jar-with-dependencies</descriptorRef>
-          </descriptorRefs>
-        </configuration>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.5.1</version>
         <executions>
           <execution>
-            <id>make-assembly</id> <!-- this is used for inheritance merges -->
-            <phase>package</phase> <!-- bind to the packaging phase -->
+            <phase>package</phase>
             <goals>
-              <goal>single</goal>
+              <goal>shade</goal>
             </goals>
+            <configuration>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>api.BlockchainApiServer</mainClass>
+                </transformer>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+              </transformers>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+            </configuration>
           </execution>
         </executions>
       </plugin>

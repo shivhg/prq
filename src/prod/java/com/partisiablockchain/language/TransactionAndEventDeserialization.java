@@ -4,15 +4,15 @@ package com.partisiablockchain.language;
 import com.partisiablockchain.BlockchainAddress;
 import com.partisiablockchain.crypto.Hash;
 import com.partisiablockchain.crypto.Signature;
-import com.partisiablockchain.language.abiclient.rpc.FnRpcBuilder;
+import com.partisiablockchain.language.abiclient.rpc.RpcBuilder;
 import com.partisiablockchain.language.abiclient.rpc.RpcReader;
 import com.partisiablockchain.language.abiclient.state.StateBytes;
 import com.partisiablockchain.language.abiclient.state.StateReader;
 import com.partisiablockchain.language.abiclient.value.ScValueEnum;
 import com.partisiablockchain.language.abiclient.value.ScValueStruct;
-import com.partisiablockchain.language.abicodegen.AbiGenerated;
+import com.partisiablockchain.language.codegenlib.AbiGenerated;
 import com.partisiablockchain.language.abimodel.model.FileAbi;
-import com.partisiablockchain.language.abimodel.model.FnKind;
+import com.partisiablockchain.language.abimodel.model.TransactionKind;
 import com.partisiablockchain.language.abimodel.parser.AbiParser;
 import com.secata.stream.SafeDataInputStream;
 
@@ -753,7 +753,7 @@ public final class TransactionAndEventDeserialization {
     }
 
     public static ContractState deserialize(StateBytes state) {
-      var structValue = new StateReader(state.state(), fileAbi.contract(), state.avlTrees()).readState();
+      var structValue = StateReader.create(state.state(), fileAbi.contract(), state.avlTrees()).readState();
       return ContractState.fromScValue(structValue);
     }
 
@@ -772,7 +772,7 @@ public final class TransactionAndEventDeserialization {
   @AbiGenerated
   public record InitializeRpc() {
     public static InitializeRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Init).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Init).readRpc();
       return new InitializeRpc(
       );
     }
@@ -780,7 +780,7 @@ public final class TransactionAndEventDeserialization {
   }
 
   public static byte[] initialize() {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("initialize", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "initialize");
     return fnBuilder.getBytes();
   }
 

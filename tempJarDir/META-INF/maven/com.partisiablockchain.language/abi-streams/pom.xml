@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <artifactId>abi-streams</artifactId>
+
+  <licenses>
+    <license>
+      <name>AGPL-3.0-or-later</name>
+      <url>https://www.gnu.org/licenses/agpl.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <repositories>
+    <repository>
+      <id>gitlab-partisiablockchain</id>
+      <url>https://gitlab.com/api/v4/groups/12499775/-/packages/maven/</url>
+    </repository>
+  </repositories>
+
+  <parent>
+    <groupId>com.partisiablockchain.language</groupId>
+    <artifactId>abi</artifactId>
+    <version>6.24.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.secata.tools</groupId>
+      <artifactId>coverage</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.partisiablockchain.core</groupId>
+      <artifactId>contract</artifactId>
+      <version>6.7.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.secata.tools</groupId>
+      <artifactId>bitmanipulation</artifactId>
+    </dependency>
+  </dependencies>
+
+</project>

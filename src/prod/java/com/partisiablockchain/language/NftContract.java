@@ -3,16 +3,16 @@ package com.partisiablockchain.language;
 
 import com.partisiablockchain.BlockchainAddress;
 import com.partisiablockchain.dto.ContractState;
-import com.partisiablockchain.language.abiclient.rpc.FnRpcBuilder;
+import com.partisiablockchain.language.abiclient.rpc.RpcBuilder;
 import com.partisiablockchain.language.abiclient.rpc.RpcReader;
 import com.partisiablockchain.language.abiclient.state.StateBytes;
 import com.partisiablockchain.language.abiclient.state.StateReader;
 import com.partisiablockchain.language.abiclient.value.ScValue;
 import com.partisiablockchain.language.abiclient.value.ScValueAddress;
 import com.partisiablockchain.language.abiclient.value.ScValueStruct;
-import com.partisiablockchain.language.abicodegen.AbiGenerated;
+import com.partisiablockchain.language.codegenlib.AbiGenerated;
 import com.partisiablockchain.language.abimodel.model.FileAbi;
-import com.partisiablockchain.language.abimodel.model.FnKind;
+import com.partisiablockchain.language.abimodel.model.TransactionKind;
 import com.partisiablockchain.language.abimodel.parser.AbiParser;
 import com.secata.stream.SafeDataInputStream;
 import com.secata.stream.SafeDataOutputStream;
@@ -60,13 +60,13 @@ public final class NftContract {
         structValue.getFieldValue("token_approvals").mapValue().map().entrySet().stream().collect(Collectors.toMap(k3 -> k3.getKey().u128Value(), v4 -> BlockchainAddress.read(SafeDataInputStream.createFromBytes(v4.getValue().addressValue().bytes())))),
         structValue.getFieldValue("operator_approvals").vecValue().values().stream().map(sc5 -> OperatorApproval.fromScValue(sc5.structValue())).toList(),
         structValue.getFieldValue("uri_template").stringValue(),
-        structValue.getFieldValue("token_uri_details").mapValue().map().entrySet().stream().collect(Collectors.toMap(k6 -> k6.getKey().u128Value(), v7 -> v7.getValue().sizedByteArrayValue())),
+        structValue.getFieldValue("token_uri_details").mapValue().map().entrySet().stream().collect(Collectors.toMap(k6 -> k6.getKey().u128Value(), v7 -> v7.getValue().vecU8Value())),
         contractOwner1
       );
     }
 
     public static NFTContractState deserialize(StateBytes state, ContractState cs) {
-      var structValue = new StateReader(state.state(), new AbiParser(cs.abi()).parseAbi().contract(), state.avlTrees()).readState();
+      var structValue = StateReader.create(state.state(), new AbiParser(cs.abi()).parseAbi().contract(), state.avlTrees()).readState();
       return NFTContractState.fromScValue(structValue);
     }
 
@@ -105,7 +105,7 @@ public final class NftContract {
   @AbiGenerated
   public record InitializeRpc(String name, String symbol, String uriTemplate) {
     public static InitializeRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Init).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Init).readRpc();
       return new InitializeRpc(
         fnValue.get(0).stringValue(),
         fnValue.get(1).stringValue(),
@@ -116,7 +116,7 @@ public final class NftContract {
   }
 
   public static byte[] initialize(String name, String symbol, String uriTemplate) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("initialize", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "initialize");
     fnBuilder.addString(name);
     fnBuilder.addString(symbol);
     fnBuilder.addString(uriTemplate);
@@ -126,7 +126,7 @@ public final class NftContract {
   @AbiGenerated
   public record ApproveRpc(BlockchainAddress approved, BigInteger tokenId) {
     public static ApproveRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new ApproveRpc(
         fnValue.get(0).optionValue().valueOrNull(sc8 -> BlockchainAddress.read(SafeDataInputStream.createFromBytes(sc8.addressValue().bytes()))),
         fnValue.get(1).u128Value()
@@ -136,7 +136,7 @@ public final class NftContract {
   }
 
   public static byte[] approve(BlockchainAddress approved, BigInteger tokenId) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("approve", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "approve");
     var optionBuilder9 = fnBuilder.addOption();
     if (approved != null) {
       optionBuilder9.addAddress(SafeDataOutputStream.serialize(approved::write));
@@ -148,7 +148,7 @@ public final class NftContract {
   @AbiGenerated
   public record SetApprovalForAllRpc(BlockchainAddress operator, boolean approved) {
     public static SetApprovalForAllRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new SetApprovalForAllRpc(
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(0).addressValue().bytes())),
         fnValue.get(1).boolValue()
@@ -158,7 +158,7 @@ public final class NftContract {
   }
 
   public static byte[] setApprovalForAll(BlockchainAddress operator, boolean approved) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("set_approval_for_all", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "set_approval_for_all");
     fnBuilder.addAddress(SafeDataOutputStream.serialize(operator::write));
     fnBuilder.addBool(approved);
     return fnBuilder.getBytes();
@@ -167,7 +167,7 @@ public final class NftContract {
   @AbiGenerated
   public record TransferFromRpc(BlockchainAddress from, BlockchainAddress to, BigInteger tokenId) {
     public static TransferFromRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new TransferFromRpc(
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(0).addressValue().bytes())),
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(1).addressValue().bytes())),
@@ -178,7 +178,7 @@ public final class NftContract {
   }
 
   public static byte[] transferFrom(BlockchainAddress from, BlockchainAddress to, BigInteger tokenId) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("transfer_from", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "transfer_from");
     fnBuilder.addAddress(SafeDataOutputStream.serialize(from::write));
     fnBuilder.addAddress(SafeDataOutputStream.serialize(to::write));
     fnBuilder.addU128(tokenId);
@@ -188,18 +188,18 @@ public final class NftContract {
   @AbiGenerated
   public record MintRpc(BlockchainAddress to, BigInteger tokenId, byte[] tokenUri) {
     public static MintRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new MintRpc(
         BlockchainAddress.read(SafeDataInputStream.createFromBytes(fnValue.get(0).addressValue().bytes())),
         fnValue.get(1).u128Value(),
-        fnValue.get(2).sizedByteArrayValue()
+        fnValue.get(2).vecU8Value()
       );
     }
 
   }
 
   public static byte[] mint(BlockchainAddress to, BigInteger tokenId, byte[] tokenUri) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("mint", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "mint");
     fnBuilder.addAddress(SafeDataOutputStream.serialize(to::write));
     fnBuilder.addU128(tokenId);
     fnBuilder.addSizedByteArray(tokenUri);
@@ -209,7 +209,7 @@ public final class NftContract {
   @AbiGenerated
   public record BurnRpc(BigInteger tokenId) {
     public static BurnRpc deserializeRpc(byte[] bytes) {
-      var fnValue = new RpcReader(bytes, fileAbi, FnKind.Action).readRpc();
+      var fnValue = RpcReader.create(bytes, fileAbi, TransactionKind.Action).readRpc();
       return new BurnRpc(
         fnValue.get(0).u128Value()
       );
@@ -218,7 +218,7 @@ public final class NftContract {
   }
 
   public static byte[] burn(BigInteger tokenId) {
-    FnRpcBuilder fnBuilder = new FnRpcBuilder("burn", fileAbi.contract());
+    RpcBuilder fnBuilder = new RpcBuilder(fileAbi.contract(), "burn");
     fnBuilder.addU128(tokenId);
     return fnBuilder.getBytes();
   }

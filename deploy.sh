@@ -44,6 +44,6 @@ rm -rf tempJarDir
 docker build --platform=linux/amd64 -t us-east4-docker.pkg.dev/oddz-indexer/eucrypt/partisia-contract-decoder-prod:latest .
 docker push us-east4-docker.pkg.dev/oddz-indexer/eucrypt/partisia-contract-decoder-prod:latest
 
-docker build --platform=linux/amd64 -t us-east4-docker.pkg.dev/oddz-indexer/eucrypt/partisia-contract-decoder:latest .
-docker push us-east4-docker.pkg.dev/oddz-indexer/eucrypt/partisia-contract-decoder:latest
+docker build --platform=linux/amd64 -t us-east4-docker.pkg.dev/oddz-indexer/eucrypt/partisia-contract-decoder:latestv3 .
+
 

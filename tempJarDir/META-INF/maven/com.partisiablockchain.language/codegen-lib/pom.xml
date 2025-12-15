@@ -1,0 +1,61 @@
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <artifactId>codegen-lib</artifactId>
+
+  <licenses>
+    <license>
+      <name>AGPL-3.0-or-later</name>
+      <url>https://www.gnu.org/licenses/agpl.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <repositories>
+    <repository>
+      <id>gitlab-partisiablockchain</id>
+      <url>https://gitlab.com/api/v4/groups/12499775/-/packages/maven/</url>
+    </repository>
+  </repositories>
+  <pluginRepositories>
+    <pluginRepository>
+      <id>gitlab-partisiablockchain</id>
+      <url>https://gitlab.com/api/v4/groups/12499775/-/packages/maven/</url>
+    </pluginRepository>
+  </pluginRepositories>
+
+  <parent>
+    <groupId>com.partisiablockchain.language</groupId>
+    <artifactId>abi</artifactId>
+    <version>6.24.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.secata.tools</groupId>
+      <artifactId>coverage</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.secata.tools</groupId>
+      <artifactId>bitmanipulation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.partisiablockchain.core</groupId>
+      <artifactId>contract</artifactId>
+      <version>6.7.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.partisiablockchain.blockchain.api</groupId>
+      <artifactId>transaction-client</artifactId>
+      <version>6.17.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.partisiablockchain.language</groupId>
+      <artifactId>abi-streams</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+
+</project>

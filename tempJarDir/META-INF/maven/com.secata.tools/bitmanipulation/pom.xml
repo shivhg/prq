@@ -1,0 +1,38 @@
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <artifactId>bitmanipulation</artifactId>
+  <groupId>com.secata.tools</groupId>
+  <packaging>jar</packaging>
+  <version>3.20.0</version>
+
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://opensource.org/licenses/MIT</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <repositories>
+    <repository>
+      <id>gitlab-secata</id>
+      <url>https://gitlab.com/api/v4/groups/15475008/-/packages/maven</url>
+    </repository>
+  </repositories>
+
+  <parent>
+    <groupId>com.secata.pom</groupId>
+    <artifactId>root</artifactId>
+    <version>3.261.0</version>
+  </parent>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.secata.tools</groupId>
+      <artifactId>coverage</artifactId>
+      <version>3.46.0</version>
+    </dependency>
+  </dependencies>
+</project>
